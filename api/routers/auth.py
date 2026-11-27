@@ -31,7 +31,7 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post("/register", status_code=201, response_model=UserPublic, summary="Registrar nuevo usuario")
 def register(newUser: UserDTO):
-    logger.debug("Creando usuario: %s", newUser)
+    logger.debug("Solicitud de registro recibida")
     return crear_usuario(newUser.name, newUser.apellido, newUser.passw)
 
 @router.post("/login", response_model=UserWithToken, summary="Iniciar sesión")

@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from .common import DateFromString
 
-# Tope duro del listado: las exportaciones usan /movimientos/exportar, que no
+# Tope duro del listado: las exportaciones usan /movimientos/export, que no
 # pagina. Evita que un `cantidad=100000` materialice toda la tabla en memoria.
 MAX_MOVIMIENTOS_POR_PAGINA = 1000
 

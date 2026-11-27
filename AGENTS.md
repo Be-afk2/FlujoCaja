@@ -42,6 +42,13 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `FastAPI(title=..., description=..., version="0.4.0")` with `tags` on all routers
 - All POST creation endpoints have `status_code=201`
 
+## Seguridad de la API local (Fase 13.1)
+
+- La API escucha en `127.0.0.1:8000`; no cambiar a `0.0.0.0` sin controles de acceso para red.
+- El middleware debug redacta `Authorization`, `Cookie` y `Proxy-Authorization`. Los logs de auth no deben imprimir DTOs, contraseñas ni tokens.
+- `POST /datos/restaurar` limita el archivo a 100 MiB, valida la cabecera SQLite y ejecuta `integrity_check` antes del reemplazo atómico.
+- Los tokens actuales no caducan por tiempo; se invalidan al cerrar sesión o iniciar una nueva sesión. “Recordar sesión” los persiste en `localStorage`; queda pendiente definir el TTL máximo.
+
 ## Key refactors (Fase 8 — Perfil, contraseña, backup/restaurar)
 
 - `/auth/me` GET returns current user (DTO `MeResponse`); PUT updates `name`/`apellido` (`UserProfileUpdate`, 400 si vacío); PUT `/auth/me/password` valida contraseña actual (`PasswordChange`, bcrypt)
@@ -144,6 +151,12 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `web/index.html` es una pantalla de carga mínima, sin Tailwind ni fuentes; incluye solo `base.css`, estilos pequeños del spinner y los scripts necesarios para leer el token.
 - `web/js/index.js` mantiene la validación de token contra `health/token`, respeta `sessionStorage`/`localStorage` y redirige a panel o login. No imprimir el token en consola.
 
+## Verificación visual WebEngine (Fase 12.8)
+
+- Ejecutar `python main.py` y revisar splash, login, registro, panel, transacciones, cuentas, categorías, ajustes, deudas y deudas mensuales en PyQt6 WebEngine.
+- Revisar FOUC durante un arranque en frío y al navegar; comprobar modales de Deudas y Deudas mensuales (foco inicial, Escape y click en backdrop).
+- No usar `backdrop-filter` ni `backdrop-blur`; Qt WebEngine en Windows parpadea con esos filtros.
+
 ## Autenticación por petición (Fase 11.5)
 
 - `bd/crud/sesion.py` cachea `token → User` en memoria con `TTL_CACHE_AUTH = 5.0` s y lock (`threading.Lock`). Un request autenticado pasa de 2 SELECT a 0 dentro del TTL.
@@ -181,9 +194,10 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 ## Key refactors (Fase 7 — Reportes y análisis)
 
 - `POST /movimientos/importar` recibe `{"filas": [MovimientoImport]}` y crea movimientos en bulk (`crear_movimientos_bulk` en `bd/crud/movimiento.py`); devuelve `{"importados", "errores": [{"fila", "error"}]}` — sin auto-rollback, el usuario decide.
+- `GET /movimientos/export` transmite CSV UTF-8 con BOM desde el servidor, aplica los mismos filtros de `GET /movimientos/` y recorre filas con `yield_per(1000)`; `/movimientos/exportar` se conserva como alias de compatibilidad.
 - DTO `MovimientoImport` (monto, fecha, tipo_id, cuenta_id, descripcion) en `api/routers/dtos/movimientoDto.py`.
 - Dashboard: card "Flujo Neto Mensual" (ingresos - gastos del mes, verde/rojo según signo).
-- Transacciones: filtros por cuenta + rango de fecha (`filtroCuenta`, `filtroDesde`, `filtroHasta` → query params `cuenta_id`, `fecha_desde`, `fecha_hasta`), botones Exportar CSV (`GET /movimientos/exportar`, CSV con BOM UTF-8 generado en el servidor) e Importar CSV (mapea nombres de cuenta/tipo → ids, acepta fechas ISO o `dd-mm-YYYY`).
+- Transacciones: filtros por cuenta + rango de fecha (`filtroCuenta`, `filtroDesde`, `filtroHasta` → query params `cuenta_id`, `fecha_desde`, `fecha_hasta`), botones Exportar CSV (`GET /movimientos/export`, CSV con BOM UTF-8 generado en el servidor) e Importar CSV (mapea nombres de cuenta/tipo → ids, acepta fechas ISO o `dd-mm-YYYY`).
 
 ## What's missing / planned
 

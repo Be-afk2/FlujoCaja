@@ -399,7 +399,7 @@ async function exportarCSV() {
         // El CSV se arma en el servidor con los filtros activos; ya no hace
         // falta pedir `cantidad=100000` ni cruzar nombres en memoria.
         await downloadFile(
-            `movimientos/exportar?${filtrosQuery(null)}`,
+            `movimientos/export?${filtrosQuery(null)}`,
             `movimientos_${fechaHoyISO()}.csv`
         );
         mostrarNotificacion('Movimientos exportados');

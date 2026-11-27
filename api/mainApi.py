@@ -52,7 +52,13 @@ if DEBUG_MODE:
     @app.middleware("http")
     async def log_requests(request: Request, call_next):
         logger.debug(f"→ Incoming request: {request.method} {request.url.path}")
-        logger.debug(f"  Headers: {dict(request.headers)}")
+        headers = {
+            key: "<redacted>" if key.lower() in {
+                "authorization", "cookie", "proxy-authorization"
+            } else value
+            for key, value in request.headers.items()
+        }
+        logger.debug("  Headers: %s", headers)
         
         response = await call_next(request)
         

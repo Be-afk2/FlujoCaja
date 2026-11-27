@@ -30,7 +30,9 @@ DATABASE_PATH = DATA_DIR / DATABASE_FILENAME
 # bd/migrations.py (Alembic), alembic/env.py
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
 
-# Host y puerto donde escucha el API local
+# Host y puerto donde escucha el API local. Mantener 127.0.0.1 evita exponer
+# el servidor a otros equipos de la red; no cambiarlo a 0.0.0.0 sin añadir
+# autenticación y controles de acceso adecuados para despliegue remoto.
 API_HOST = "127.0.0.1"
 API_PORT = 8000
 # Variable de entorno que activa el modo debug (ej: $env:DEBUG=1)

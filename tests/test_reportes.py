@@ -274,10 +274,11 @@ def test_exportar_movimientos_csv_respeta_filtros(
         descripcion="Luz",
     )
 
-    r = client.get("/movimientos/exportar", headers=headers)
+    r = client.get("/movimientos/export", headers=headers)
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/csv")
     assert "attachment" in r.headers["content-disposition"]
+    assert r.content.startswith(b"\xef\xbb\xbf")
 
     lineas = r.content.decode("utf-8-sig").strip().splitlines()
     assert lineas[0] == "fecha,monto,tipo,cuenta,descripcion"
@@ -287,8 +288,30 @@ def test_exportar_movimientos_csv_respeta_filtros(
     assert any("Export" in linea and cuenta["nombre"] in linea for linea in lineas)
 
     solo_gastos = client.get(
-        "/movimientos/exportar", params={"es_ingreso": "false"}, headers=headers
+        "/movimientos/export", params={"es_ingreso": "false"}, headers=headers
     )
     lineas_gastos = solo_gastos.content.decode("utf-8-sig").strip().splitlines()
     assert len(lineas_gastos) == 2
     assert "Luz" in lineas_gastos[1]
+
+    export_filtrado = client.get(
+        "/movimientos/export",
+        params={
+            "fecha_desde": "01-01-2026",
+            "fecha_hasta": "31-12-2026",
+            "cuenta_id": cuenta["id"],
+            "moneda_id": cuenta["moneda_id"],
+            "tipo_id": tipo["id"],
+            "es_ingreso": "true",
+            "es_deuda": "false",
+        },
+        headers=headers,
+    )
+    lineas_filtradas = export_filtrado.content.decode("utf-8-sig").strip().splitlines()
+    assert len(lineas_filtradas) == 2
+    assert "Sueldo, marzo" in lineas_filtradas[1]
+
+    # La ruta anterior se mantiene como alias para clientes existentes.
+    alias = client.get("/movimientos/exportar", headers=headers)
+    assert alias.status_code == 200
+    assert alias.content.startswith(b"\xef\xbb\xbf")

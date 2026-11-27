@@ -81,7 +81,7 @@ FlujoCaja/
 | `/auth` | Libre | `POST /register`, `POST /login`, `GET /`, `DELETE /` |
 | `/auth/me` | Bearer | `GET /`, `PUT /`, `PUT /password` (perfil y contraseña) |
 | `/health` | Libre | `GET /`, `GET /token` |
-| `/movimientos` | Bearer | CRUD completo con filtros y paginación + `POST /importar` |
+| `/movimientos` | Bearer | CRUD completo con filtros y paginación + `POST /importar` + `GET /export` (CSV streaming) |
 | `/cuentas` | Bearer | CRUD de cuentas + tipos de cuenta |
 | `/monedas` | Bearer | CRUD de monedas |
 | `/tipos` | Bearer | CRUD de tipos |
@@ -90,6 +90,13 @@ FlujoCaja/
 | `/datos` | Bearer | `GET /backup`, `POST /restaurar` |
 
 Todas las respuestas de error siguen el formato `{"error", "status", "path"}`.
+
+### Seguridad de la API local
+
+- Uvicorn escucha únicamente en `127.0.0.1:8000`; no cambiar el host a `0.0.0.0` para uso en red sin incorporar controles de acceso adecuados.
+- En modo debug se redactan `Authorization`, `Cookie` y `Proxy-Authorization`. No registrar tokens ni contraseñas.
+- La restauración acepta archivos SQLite válidos de hasta 100 MiB y comprueba su integridad antes de reemplazar la base activa.
+- El token de sesión no tiene caducidad temporal en el servidor: sigue vigente hasta cerrar sesión o iniciar otra sesión. La opción “Recordar sesión” guarda el token en `localStorage`; pendiente definir una duración máxima.
 
 ## Instalación
 

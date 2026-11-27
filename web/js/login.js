@@ -51,21 +51,16 @@ async function Login() {
     }
 
     try {
-        console.log('📤 Enviando solicitud de login...');
         const response = await post('auth/login', {
             name: valores.username,
             passw: valores.password,
             recordar: valores.recordar
         });
-        console.log('✓ Respuesta recibida:', response);
         if (response) {
-            console.log('✓ Login exitoso:', response);
-
             // Guardar token si existe
             if (response.token) {
                 localStorage.setItem("remember_session", valores.recordar);
                 guardarToken(response.token);
-                console.log('✓ Token guardado');
             }
 
             // Mostrar mensaje de éxito

@@ -284,7 +284,7 @@ async function exportarCSV() {
     try {
         // Generado en el servidor: no depende del tope de pagina del listado.
         await downloadFile(
-            'movimientos/exportar',
+            'movimientos/export',
             `movimientos_${fechaHoyISO()}.csv`
         );
         mostrarNotificacion('Movimientos exportados');

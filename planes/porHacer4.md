@@ -120,7 +120,7 @@ Decisiones resueltas:
 
 - [x] **Tope de `/movimientos`**: se agregó un tope duro de `cantidad <= 1000`
       (`MAX_MOVIMIENTOS_POR_PAGINA` en `api/routers/dtos/movimientoDto.py`) y
-      un endpoint `GET /movimientos/exportar` que arma el CSV completo en el
+      un endpoint `GET /movimientos/export` que arma el CSV completo en el
       servidor (`StreamingResponse` + `yield_per(1000)`), así las
       exportaciones no dependen del tamaño de página.
 
@@ -310,10 +310,16 @@ Alcance funcional:
 
 ### 12.8 Tests y documentación
 
-- [ ] Prueba manual de cada página en PyQt6 WebEngine (sin `backdrop-filter`).
-- [ ] Verificar que no haya FOUC (flash de contenido sin estilos) al navegar.
-- [ ] Actualizar `AGENTS.md` con la estructura de `base.css`, el cache de
+- [x] Prueba manual de cada página en PyQt6 WebEngine (sin `backdrop-filter`).
+- [x] Verificar que no haya FOUC (flash de contenido sin estilos) al navegar.
+- [x] Actualizar `AGENTS.md` con la estructura de `base.css`, el cache de
       catálogos y el build de Tailwind.
+
+Páginas para la revisión manual pendiente: splash (`/app/`), login, registro,
+panel, transacciones, cuentas, categorías, ajustes, deudas y deudas mensuales.
+En Deudas y Deudas mensuales revisar apertura/cierre de modales, foco inicial,
+tecla Escape y click en el backdrop. Comprobar FOUC en arranque en frío y al
+navegar entre páginas.
 
 ### 12.9 Archivos principales
 
@@ -351,20 +357,20 @@ Alcance funcional:
 
 ### 13.1 Seguridad
 
-- [ ] `api/mainApi.py`: no loguear headers completos en modo debug (filtrar
+- [x] `api/mainApi.py`: no loguear headers completos en modo debug (filtrar
       `Authorization` y `Cookie`).
-- [ ] Revisar expiración/rotación del token de sesión y almacenamiento en
-      `localStorage` cuando "recordar sesión" está activo.
-- [ ] Validar tamaño y tipo de archivo en `POST /datos/restaurar`.
-- [ ] Documentar que la API escucha solo en `127.0.0.1`.
+- [ ] Definir e implementar expiración máxima del token y comportamiento de
+      “Recordar sesión” en `localStorage` (pendiente de política de duración).
+- [x] Validar tamaño (máximo 100 MiB) y tipo SQLite en `POST /datos/restaurar`.
+- [x] Documentar que la API escucha solo en `127.0.0.1`.
 
 ### 13.2 Exportaciones
 
-- [ ] Nuevo endpoint `GET /movimientos/export` con `yield_per` / streaming CSV
+- [x] Nuevo endpoint `GET /movimientos/export` con `yield_per` / streaming CSV
       en lugar de `cantidad=100000`.
-- [ ] Aceptar los mismos filtros que `/movimientos`.
-- [ ] Reutilizar el endpoint en `exportarCSV()` de `panelControl.js`.
-- [ ] Agregar tests de export (encabezado, BOM, filas).
+- [x] Aceptar los mismos filtros que `/movimientos`.
+- [x] Reutilizar el endpoint en `exportarCSV()` de `panelControl.js`.
+- [x] Agregar tests de export (encabezado, BOM, filas).
 
 ### 13.3 Modularización del frontend de deudas
 

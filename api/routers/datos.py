@@ -19,6 +19,7 @@ router = APIRouter(prefix="/datos", tags=["Datos"])
 
 BACKUP_FILENAME = "flujocaja_backup.db"
 SQLITE_HEADER = b"SQLite format 3\x00"
+MAX_RESTORE_BYTES = 100 * 1024 * 1024
 
 
 @router.get("/backup", summary="Descargar copia de seguridad de la base de datos")
@@ -60,7 +61,19 @@ def backup_db(user: User = Depends(validate_token)):
 
 @router.post("/restaurar", summary="Restaurar la base de datos desde un archivo")
 async def restaurar_db(file: UploadFile, user: User = Depends(validate_token)):
-    contenido = await file.read()
+    if file.size is not None and file.size > MAX_RESTORE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="El archivo supera el límite de 100 MiB",
+        )
+
+    contenido = await file.read(MAX_RESTORE_BYTES + 1)
+
+    if len(contenido) > MAX_RESTORE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="El archivo supera el límite de 100 MiB",
+        )
 
     if not contenido.startswith(SQLITE_HEADER):
         raise HTTPException(status_code=400, detail="El archivo no es una base de datos SQLite válida")

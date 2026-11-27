@@ -71,7 +71,8 @@ def importar(datos: MovimientoImportRequest, user: User = Depends(validate_token
     return crear_movimientos_bulk(filas, user)
 
 
-@router.get("/exportar", summary="Exportar movimientos filtrados a CSV")
+@router.get("/exportar", include_in_schema=False, deprecated=True)
+@router.get("/export", summary="Exportar movimientos filtrados a CSV")
 def exportar(
     filtros: MovimientoExportFilter = Depends(),
     user: User = Depends(validate_token),
