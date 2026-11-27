@@ -6,27 +6,12 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Categorías - FlujoCaja App</title>
+
     <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/fonts.css" />
-    <style>
-        @view-transition {
-            navigation: auto;
-        }
-
-        body {
-            animation: page-fade-in .18s ease-out;
-        }
-
-        @keyframes page-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-    </style>
-</head>
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    </head>
 
 <body class="bg-background-dark min-h-screen font-sans text-slate-200 flex overflow-hidden">
 
@@ -46,7 +31,7 @@
                 </div>
                 <button type="button" id="btn-nueva-categoria"
                     class="inline-flex items-center gap-2 bg-primary hover:bg-emerald-600 text-white font-medium py-2.5 px-4 rounded-xl transition-colors">
-                    <span class="material-symbols-outlined">add</span>
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
                     Nueva Categoría
                 </button>
             </div>
@@ -128,6 +113,8 @@
             </div>
         </div>
     </div>
+
+    <script src="../js/formato.js"></script>
 
     <script src="../js/funciones.js"></script>
     <script src="../js/notificaciones.js"></script>

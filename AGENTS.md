@@ -118,6 +118,21 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - Las clases dinámicas deben ser literales completas: `PALETA_CATEGORIAS` en `categorias.js` ya no interpola `bg-${color}-...`. Evitar concatenar fragmentos de clases.
 - `scripts/vendor_assets.py` ya no descarga el CDN de Tailwind; solo fuentes y Font Awesome.
 
+## Fuentes e iconos (Fase 12.4)
+
+- `web/fonts` conserva solo los subconjuntos latinos WOFF2 de Inter (300–700); las demás familias fueron retiradas del bundle. El tamaño actual es ~257 KB con licencias.
+- Los iconos usan Font Awesome 6.4 vendorizado en `web/vendor/fontawesome`; Material Symbols ya no se usa. Las páginas con iconos enlazan `all.min.css`.
+- Font Awesome se distribuye solo en WOFF2; `scripts/vendor_assets.py` filtra los fallbacks TTF. `assets/icon.ico` sigue siendo el icono de ventana configurado en `web/webView.py` y `FlujoCaja.spec`.
+- `scripts/vendor_assets.py` conserva únicamente Inter latino y limpia subconjuntos/familias obsoletos al regenerar assets.
+
+## CSS/JS compartido (Fase 12.5)
+
+- Todas las páginas completas cargan `web/css/base.css` después de Tailwind. Allí viven `@view-transition`, `page-fade-in`, scrollbars, estilos de backdrop/modal y `fade-in-suave`; no duplicarlos en HTML ni en hojas por página.
+- `web/js/formato.js` se carga antes de `funciones.js` y contiene los helpers globales de escape, formato de montos y fechas (`escaparHtml`, `formatearDinero`, `fechaParaAPI`, `formatearFechaLegible`, `fechaHoyISO`).
+- `web/js/modales.js` se carga en Deudas y Deudas mensuales. Centraliza apertura/cierre, restauración y trampa de foco, `Escape` y cierre por backdrop; las funciones legacy delegan a este controlador.
+- `web/css/deudas.css` y `web/css/deudasMensuales.css` se eliminaron al quedar sus estilos compartidos en `base.css`.
+- No usar `backdrop-filter`/`backdrop-blur`: Qt WebEngine en Windows parpadea al interactuar.
+
 ## Autenticación por petición (Fase 11.5)
 
 - `bd/crud/sesion.py` cachea `token → User` en memoria con `TTL_CACHE_AUTH = 5.0` s y lock (`threading.Lock`). Un request autenticado pasa de 2 SELECT a 0 dentro del TTL.

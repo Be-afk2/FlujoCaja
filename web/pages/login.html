@@ -5,24 +5,12 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+
     <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/fonts.css" />
-    <style>
-        @view-transition {
-            navigation: auto;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            animation: page-fade-in .18s ease-out;
-        }
-
-        @keyframes page-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-    </style>
-</head>
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    </head>
 
 <body class="bg-slate-50 dark:bg-background-dark min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md">
@@ -32,9 +20,7 @@
             <!-- Header Section with Logo -->
             <div class="pt-10 pb-6 flex flex-col items-center">
                 <div class="bg-primary/10 p-3 rounded-xl mb-4">
-                    <span class="material-symbols-outlined text-primary text-4xl">
-                        account_balance_wallet
-                    </span>
+                    <i class="fa-solid fa-wallet text-primary text-4xl" aria-hidden="true"></i>
                 </div>
                 <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">FlujoCaja</h1>
                 <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm">Gestiona tus finanzas con inteligencia</p>
@@ -48,10 +34,7 @@
                             Nombre de usuario
                         </label>
                         <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">
-                                person
-                            </span>
+                            <i class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl" aria-hidden="true"></i>
                             <input 
                                 id="inputUsername"
                                 class="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
@@ -69,10 +52,7 @@
                             </a>
                         </div>
                         <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">
-                                lock
-                            </span>
+                            <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl" aria-hidden="true"></i>
                             <input
                                 id="inputPassword"
                                 class="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
@@ -81,9 +61,7 @@
                                 id="btnTogglePassword"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                                 type="button">
-                                <span class="material-symbols-outlined text-xl">
-                                    visibility
-                                </span>
+                                <i class="fa-solid fa-eye text-xl" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -123,6 +101,7 @@
 </body>
 
 </html>
+<script src="../js/formato.js"></script>
 <script src="../js/funciones.js"></script>
 <script src="../js/validacion.js"></script>
 <script src="../js/notificaciones.js"></script>

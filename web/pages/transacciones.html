@@ -7,25 +7,14 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>Nueva Transacción - Gestor de Finanzas</title>
   <!-- Tailwind precompilado -->
+
   <link rel="stylesheet" href="../css/tailwind.css" />
+  <link rel="stylesheet" href="../css/base.css" />
   <!-- Font Awesome local -->
   <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
   <!-- Fuentes locales -->
   <link rel="stylesheet" href="../css/fonts.css" />
   <style data-purpose="custom-transitions">
-    @view-transition {
-      navigation: auto;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      animation: page-fade-in .18s ease-out;
-    }
-
-    @keyframes page-fade-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
 
     .transition-all {
       transition: all 0.3s ease;
@@ -61,7 +50,7 @@
         <button
           class="flex-1 py-4 text-center font-semibold text-lg text-slate-500 hover:bg-slate-800/50 transition-all"
           id="incomeTab" onclick="switchType('income')">
-          <i class="fa-solid fa-arrow-down-to-bracket mr-2"></i>Ingreso
+          <i class="fa-solid fa-arrow-down mr-2"></i>Ingreso
         </button>
       </header>
       <!-- END: HeaderTabs -->
@@ -162,6 +151,8 @@
     </main>
     <!-- END: MainContainer -->
   </div>
+
+  <script src="../js/formato.js"></script>
 
   <script src="../js/funciones.js"></script>
   <script src="../js/notificaciones.js"></script>

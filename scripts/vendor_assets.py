@@ -19,14 +19,7 @@ CHROME_UA = (
 )
 HEADERS = {"User-Agent": CHROME_UA}
 
-FONTS = [
-    ("hanken-grotesk", "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&display=swap"),
-    ("inter", "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"),
-    ("jetbrains-mono", "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap"),
-    ("public-sans", "https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;900&display=swap"),
-    ("noto-sans", "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap"),
-    ("material-symbols", "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"),
-]
+INTER_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
 
 FONTAWESOME_VERSION = "6.4.0"
 FONTAWESOME_CSS_URL = f"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/{FONTAWESOME_VERSION}/css/all.min.css"
@@ -53,18 +46,28 @@ def vendor_fonts() -> None:
     CSS_DIR = WEB / "css"
     FONTS_DIR.mkdir(parents=True, exist_ok=True)
     CSS_DIR.mkdir(parents=True, exist_ok=True)
-    chunks = ["/* Fuentes generadas por scripts/vendor_assets.py — reemplazan los CDN */"]
-    for slug, css_url in FONTS:
-        css = fetch(css_url).decode("utf-8")
-        urls = re.findall(r"url\((https://[^)]+)\)", css)
-        for idx, u in enumerate(urls):
-            suffix = pathlib.Path(u.split("?")[0]).suffix or ".woff2"
-            local = f"../fonts/{slug}-{idx + 1}{suffix}"
-            download(u, FONTS_DIR / f"{slug}-{idx + 1}{suffix}")
-            css = css.replace(u, local)
-        chunks.append(f"\n/* ===== {slug} ===== */\n" + css)
+    css = fetch(INTER_URL).decode("utf-8")
+    latin_faces = re.findall(r"/\* latin \*/\s*(@font-face\s*\{.*?\})", css, re.DOTALL)
+    if not latin_faces:
+        raise RuntimeError("Google Fonts no devolvió subconjuntos latinos de Inter")
+
+    chunks = ["/* Generado por scripts/vendor_assets.py: Inter latin */"]
+    for face in latin_faces:
+        weight = re.search(r"font-weight:\s*(\d+)", face)
+        url = re.search(r"url\((https://[^)]+)\)", face)
+        if not weight or not url:
+            continue
+        slug = f"inter-{weight.group(1)}.woff2"
+        download(url.group(1), FONTS_DIR / slug)
+        face = face.replace(url.group(1), f"../fonts/{slug}")
+        chunks.append(face)
     (CSS_DIR / "fonts.css").write_text("\n".join(chunks), encoding="utf-8")
     print(f"fonts.css generado: {CSS_DIR / 'fonts.css'}")
+
+    # El bundle web usa solo Inter; elimina fuentes antiguas y subconjuntos no latinos.
+    for path in FONTS_DIR.glob("*.woff2"):
+        if not re.fullmatch(r"inter-(300|400|500|600|700)\.woff2", path.name):
+            path.unlink()
 
 
 def vendor_fontawesome() -> None:
@@ -75,12 +78,17 @@ def vendor_fontawesome() -> None:
     dest_css.parent.mkdir(parents=True, exist_ok=True)
     dest_css.write_bytes(css_bytes)
     print(f"descargado: {dest_css}")
+    # WebEngine carga WOFF2; los fallbacks TTF duplican los mismos glifos.
+    css = re.sub(r",?url\((?:\.\./)+webfonts/[^)]+\.ttf\) format\(['\"]truetype['\"]\)", "", css)
+    dest_css.write_text(css, encoding="utf-8")
     refs = set(re.findall(r"url\(([^)]+)\)", css))
     for ref in sorted(refs):
-        if ref.startswith("data:") or ref.startswith("http"):
+        if ref.startswith("data:") or ref.startswith("http") or ref.endswith(".ttf"):
             continue
         rel = ref.lstrip("../")
         download(f"{base}/{rel}", WEB / "vendor" / "fontawesome" / rel)
+    for path in (WEB / "vendor" / "fontawesome" / "webfonts").glob("*.ttf"):
+        path.unlink()
 
 
 def main() -> None:

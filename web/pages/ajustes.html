@@ -6,24 +6,12 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Ajustes - FlujoCaja App</title>
+
     <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/fonts.css" />
-    <style>
-        @view-transition {
-            navigation: auto;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            animation: page-fade-in .18s ease-out;
-        }
-
-        @keyframes page-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-    </style>
-</head>
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    </head>
 
 <body class="bg-background-dark min-h-screen font-sans text-slate-200 flex overflow-hidden">
 
@@ -49,7 +37,7 @@
                         <!-- Perfil -->
                         <section class="bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center gap-3 mb-5 border-b border-border-dark pb-4">
-                                <span class="material-symbols-outlined text-primary">person</span>
+                                <i class="fa-solid fa-user text-primary" aria-hidden="true"></i>
                                 <h2 class="text-lg font-bold text-white">Perfil</h2>
                             </div>
                             <form id="formPerfil" class="space-y-4">
@@ -77,7 +65,7 @@
                         <!-- Cambiar contraseña -->
                         <section class="bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center gap-3 mb-5 border-b border-border-dark pb-4">
-                                <span class="material-symbols-outlined text-primary">password</span>
+                                <i class="fa-solid fa-key text-primary" aria-hidden="true"></i>
                                 <h2 class="text-lg font-bold text-white">Cambiar contraseña</h2>
                             </div>
                             <form id="formPassword" class="space-y-4">
@@ -111,12 +99,12 @@
                         <section class="bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center justify-between mb-5 border-b border-border-dark pb-4">
                                 <div class="flex items-center gap-3">
-                                    <span class="material-symbols-outlined text-primary">currency_exchange</span>
+                                    <i class="fa-solid fa-money-bill-transfer text-primary" aria-hidden="true"></i>
                                     <h2 class="text-lg font-bold text-white">Monedas</h2>
                                 </div>
                                 <button type="button" id="btnNuevaMoneda"
                                     class="inline-flex items-center gap-2 bg-primary hover:bg-emerald-600 text-white font-medium py-2 px-4 rounded-xl transition-colors">
-                                    <span class="material-symbols-outlined text-sm">add</span>
+                                    <i class="fa-solid fa-plus text-sm" aria-hidden="true"></i>
                                     Añadir
                                 </button>
                             </div>
@@ -141,13 +129,13 @@
                         <!-- Categorías -->
                         <section class="bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center gap-3 mb-5 border-b border-border-dark pb-4">
-                                <span class="material-symbols-outlined text-primary">category</span>
+                                <i class="fa-solid fa-shapes text-primary" aria-hidden="true"></i>
                                 <h2 class="text-lg font-bold text-white">Categorías</h2>
                             </div>
                             <p class="text-sm text-slate-400 mb-4">Gestiona las categorías y subcategorías de tus movimientos.</p>
                             <a href="categoria.html"
                                 class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-2.5 px-4 rounded-xl transition-colors">
-                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                                <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
                                 Ir a Categorías
                             </a>
                         </section>
@@ -160,17 +148,17 @@
                         <!-- Tema -->
                         <section class="relative bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center gap-3 mb-4">
-                                <span class="material-symbols-outlined text-primary">palette</span>
+                                <i class="fa-solid fa-palette text-primary" aria-hidden="true"></i>
                                 <h2 class="text-lg font-bold text-white">Tema</h2>
                             </div>
                             <div class="flex items-center justify-between bg-slate-900 rounded-xl p-1 border border-border-dark pointer-events-none opacity-50 blur-[1px] select-none" aria-disabled="true">
                                 <button type="button" id="btnTemaClaro" disabled
                                     class="flex-1 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-all text-slate-400">
-                                    <span class="material-symbols-outlined text-sm">light_mode</span> Claro
+                                    <i class="fa-solid fa-sun text-sm" aria-hidden="true"></i> Claro
                                 </button>
                                 <button type="button" id="btnTemaOscuro" disabled
                                     class="flex-1 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-all text-slate-400">
-                                    <span class="material-symbols-outlined text-sm">dark_mode</span> Oscuro
+                                    <i class="fa-solid fa-moon text-sm" aria-hidden="true"></i> Oscuro
                                 </button>
                             </div>
                             <div class="absolute inset-0 rounded-2xl flex items-end justify-center pb-3 pointer-events-none">
@@ -181,23 +169,23 @@
                         <!-- Datos -->
                         <section class="bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center gap-3 mb-4">
-                                <span class="material-symbols-outlined text-primary">database</span>
+                                <i class="fa-solid fa-database text-primary" aria-hidden="true"></i>
                                 <h2 class="text-lg font-bold text-white">Datos</h2>
                             </div>
                             <div class="space-y-3">
                                 <button type="button" id="btnExportarCSV"
                                     class="w-full flex items-center gap-3 px-4 py-3 bg-slate-900 border border-border-dark hover:border-primary/50 text-slate-200 rounded-xl transition-colors text-sm">
-                                    <span class="material-symbols-outlined text-primary text-lg">download</span>
+                                    <i class="fa-solid fa-download text-primary text-lg" aria-hidden="true"></i>
                                     Exportar a CSV
                                 </button>
                                 <button type="button" id="btnBackup"
                                     class="w-full flex items-center gap-3 px-4 py-3 bg-slate-900 border border-border-dark hover:border-primary/50 text-slate-200 rounded-xl transition-colors text-sm">
-                                    <span class="material-symbols-outlined text-lg">backup</span>
+                                    <i class="fa-solid fa-floppy-disk text-lg" aria-hidden="true"></i>
                                     Backup de base de datos
                                 </button>
                                 <button type="button" id="btnRestaurar"
                                     class="w-full flex items-center gap-3 px-4 py-3 bg-slate-900 border border-border-dark hover:border-primary/50 text-slate-200 rounded-xl transition-colors text-sm">
-                                    <span class="material-symbols-outlined text-lg">restore</span>
+                                    <i class="fa-solid fa-clock-rotate-left text-lg" aria-hidden="true"></i>
                                     Restaurar base de datos
                                 </button>
                                 <input id="inputRestaurarDb" type="file" accept=".db,.sqlite,application/octet-stream" class="hidden" />
@@ -207,7 +195,7 @@
                         <!-- Acerca de -->
                         <section class="bg-card-dark rounded-2xl border border-border-dark shadow-sm p-6">
                             <div class="flex items-center gap-3 mb-4">
-                                <span class="material-symbols-outlined text-primary">info</span>
+                                <i class="fa-solid fa-circle-info text-primary" aria-hidden="true"></i>
                                 <h2 class="text-lg font-bold text-white">Acerca de</h2>
                             </div>
                             <div class="space-y-2 text-sm">
@@ -226,7 +214,7 @@
                         <section>
                             <button type="button" id="btnCerrarSesion"
                                 class="w-full flex items-center justify-center gap-2 bg-rose-600/20 border border-rose-500/30 text-rose-400 hover:bg-rose-600/30 font-medium py-3 rounded-xl transition-colors">
-                                <span class="material-symbols-outlined text-sm">logout</span>
+                                <i class="fa-solid fa-right-from-bracket text-sm" aria-hidden="true"></i>
                                 Cerrar Sesión
                             </button>
                         </section>
@@ -317,6 +305,8 @@
             </div>
         </div>
     </div>
+
+    <script src="../js/formato.js"></script>
 
     <script src="../js/funciones.js"></script>
     <script src="../js/notificaciones.js"></script>

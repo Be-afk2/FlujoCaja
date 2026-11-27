@@ -6,12 +6,12 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>FlujoCaja | Loading</title>
+
     <link rel="stylesheet" href="css/tailwind.css" />
+    <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
     <style>
-        @view-transition {
-            navigation: auto;
-        }
 
         @keyframes subtle-pulse {
 
@@ -72,10 +72,7 @@
             <div class="flex items-center gap-base">
                 <div
                     class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shadow-[0px_0px_20px_rgba(78,222,163,0.3)]">
-                    <span class="material-symbols-outlined text-on-primary text-[28px]"
-                        style="font-variation-settings: 'FILL' 1;">
-                        account_balance
-                    </span>
+                    <i class="fa-solid fa-building-columns text-on-primary text-[28px]" aria-hidden="true"></i>
                 </div>
                 <h1 class="font-headline-xl text-headline-xl text-primary tracking-tight">
                     FlujoCaja
@@ -100,7 +97,7 @@
         <!-- Subtle Footer Branding (Optional/Contextual) -->
         <div class="absolute bottom-12 flex flex-col items-center opacity-40">
             <div class="flex items-center gap-2 mb-2">
-                <span class="material-symbols-outlined text-[16px]">verified_user</span>
+                <i class="fa-solid fa-shield-halved text-[16px]" aria-hidden="true"></i>
                 <span class="font-body-sm text-body-sm">Enterprise Grade Encryption</span>
             </div>
         </div>
@@ -131,6 +128,7 @@
 </body>
 
 </html>
+<script src="js/formato.js"></script>
 <script src="js/funciones.js"></script>
 
 <script src="js/index.js"></script>

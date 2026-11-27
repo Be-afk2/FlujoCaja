@@ -46,10 +46,10 @@ module.exports = {
             },
             fontFamily: {
                 sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-                display: ["Public Sans", "sans-serif"],
-                "label-caps": ["JetBrains Mono"],
+                display: ["Inter", "sans-serif"],
+                "label-caps": ["ui-monospace", "SFMono-Regular", "monospace"],
                 "body-sm": ["Inter"],
-                "headline-xl": ["Hanken Grotesk"],
+                "headline-xl": ["Inter", "sans-serif"],
             },
             fontSize: {
                 "label-caps": [

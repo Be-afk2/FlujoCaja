@@ -270,29 +270,28 @@ Alcance funcional:
 
 ### 12.4 Fuentes e iconos
 
-- [ ] Quitar del bundle las familias sin uso real:
+- [x] Quitar del bundle las familias sin uso real:
       `Hanken Grotesk`, `JetBrains Mono`, `Public Sans`, `Noto Sans`
       (reemplazar por `Inter` o `monospace` del sistema en las páginas que las
       usan).
-- [ ] Subsetear `material-symbols` a los iconos usados (parámetro `text=`) o
-      migrar esos iconos a Font Awesome ya vendorizado.
-- [ ] Eliminar los `.ttf` de Font Awesome y sus `src` en `all.min.css`
+- [x] Migrar los iconos de Material Symbols a Font Awesome ya vendorizado.
+- [x] Eliminar los `.ttf` de Font Awesome y sus `src` en `all.min.css`
       (WebEngine soporta `woff2`).
-- [ ] Regenerar `web/css/fonts.css` con `scripts/vendor_assets.py` y verificar
+- [x] Regenerar `web/css/fonts.css` con `scripts/vendor_assets.py` y verificar
       que no queden referencias rotas.
-- [ ] Objetivo: `web/fonts` por debajo de **1 MB**.
+- [x] Objetivo: `web/fonts` por debajo de **1 MB** (257 KB, incluidas licencias).
 
 ### 12.5 CSS/JS compartido
 
-- [ ] Crear `web/css/base.css` con: fade de página (`page-fade-in`),
+- [x] Crear `web/css/base.css` con: fade de página (`page-fade-in`),
       `@view-transition`, scrollbars, `custom-modal-backdrop`, `modal-enter` y
       `fade-in-suave`.
-- [ ] Hacer que todas las páginas incluyan `base.css` y eliminar el CSS
+- [x] Hacer que todas las páginas incluyan `base.css` y eliminar el CSS
       duplicado de cada `<style>` / `deudas.css` / `deudasMensuales.css`.
-- [ ] Extraer helpers repetidos de `deudas.js` y `deudasMensuales.js` a
+- [x] Extraer helpers repetidos de `deudas.js` y `deudasMensuales.js` a
       `web/js/formato.js` (montos, fechas, `escaparHtml`) y
       `web/js/modales.js` (abrir/cerrar, foco, `Escape`, click en backdrop).
-- [ ] Documentar la regla: el fade y los estilos base **no** se copian por página.
+- [x] Documentar la regla: el fade y los estilos base **no** se copian por página.
 
 ### 12.6 Rutas relativas y CORS
 
@@ -321,11 +320,12 @@ Alcance funcional:
 - [x] `web/js/funciones.js`
 - [x] `web/components/sidemenu.html`
 - [x] `web/js/loadmenu.js`
-- [ ] `web/css/base.css` (nuevo)
-- [ ] `web/css/deudas.css`
-- [ ] `web/css/deudasMensuales.css`
-- [ ] `web/js/formato.js` (nuevo)
-- [ ] `web/js/modales.js` (nuevo)
+- [x] `web/css/base.css` (nuevo)
+- [x] `web/css/fonts.css`
+- [x] `web/css/deudas.css` (eliminado; consolidado en `base.css`)
+- [x] `web/css/deudasMensuales.css` (eliminado; consolidado en `base.css`)
+- [x] `web/js/formato.js` (nuevo)
+- [x] `web/js/modales.js` (nuevo)
 - [x] `tailwind.config.js` (nuevo)
 - [x] `web/css/tailwind.src.css` (nuevo)
 - [x] `web/css/tailwind.css` (generado)
@@ -449,7 +449,7 @@ Alcance funcional:
 - [ ] Fase 12.1: cache de catálogos (medición de requests pendiente).
 - [x] Fase 12.2: cache y carga asíncrona del sidebar.
 - [ ] Fase 12.5: `base.css` y helpers JS compartidos.
-- [ ] Fase 12.4: fuentes e iconos.
+- [x] Fase 12.4: fuentes e iconos.
 - [x] Fase 12.3: Tailwind precompilado con el CLI standalone.
 - [ ] Fase 12.6-12.7: rutas relativas, CORS y splash.
 - [ ] Fase 12.8: verificación visual en WebEngine.

@@ -53,9 +53,9 @@ function togglePasswordVisibility() {
 
     if (inputPassword.type === 'password') {
         inputPassword.type = 'text';
-        btnToggle.innerHTML = '<span class="material-symbols-outlined text-xl">visibility_off</span>';
+        btnToggle.innerHTML = '<i class="fa-solid fa-eye-slash text-xl" aria-hidden="true"></i>';
     } else {
         inputPassword.type = 'password';
-        btnToggle.innerHTML = '<span class="material-symbols-outlined text-xl">visibility</span>';
+        btnToggle.innerHTML = '<i class="fa-solid fa-eye text-xl" aria-hidden="true"></i>';
     }
 }

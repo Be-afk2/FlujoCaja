@@ -29,20 +29,13 @@ let busquedaTimer = null;
 
 // ==================== HELPERS ====================
 
-function esc(valor) {
-    return typeof escaparHtml === "function" ? escaparHtml(valor) : String(valor ?? "");
-}
-
 function aNumero(valor) {
     const numero = Number(valor);
     return Number.isFinite(numero) ? numero : 0;
 }
 
 function formatearNumero(valor) {
-    return aNumero(valor).toLocaleString("es-AR", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    });
+    return formatoNumero(aNumero(valor));
 }
 
 function monedaInfo(monedaId) {
@@ -54,19 +47,19 @@ function monedaSimbolo(monedaId) {
 }
 
 function formatoMoneda(monto, monedaId) {
-    return `${monedaSimbolo(monedaId)} ${formatearNumero(monto)}`;
+    return formatoMonto(monto, monedaSimbolo(monedaId));
 }
 
 function formatoAgregado(monto) {
-    return `Σ ${formatearNumero(monto)}`;
+    return formatoMontoAgregado(monto);
 }
 
 function fechaLegible(fecha) {
-    return fecha ? formatearFechaLegible(String(fecha).slice(0, 10)) : "—";
+    return formatearFechaLegible(fecha);
 }
 
 function fechaInput(fecha) {
-    return fecha ? String(fecha).slice(0, 10) : "";
+    return formatoFechaInput(fecha);
 }
 
 function tipoEntidadLabel(tipo) {
@@ -98,15 +91,11 @@ function buscarDeuda(deudaId) {
 }
 
 function abrirModal(id) {
-    const modal = deudasEl(id);
-    if (!modal) return;
-    modal.classList.remove("hidden");
-    const primerCampo = modal.querySelector("input, select, textarea");
-    if (primerCampo) primerCampo.focus();
+    abrirModalCompartido(id);
 }
 
 function cerrarModal(id) {
-    deudasEl(id)?.classList.add("hidden");
+    cerrarModalCompartido(id);
 }
 
 function bloquearBoton(boton, bloqueado, texto) {
@@ -256,10 +245,10 @@ function renderListaEntidades() {
                                 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
                                 : "bg-slate-800 text-slate-300 border border-slate-700"
                         } flex items-center justify-center font-bold text-sm flex-shrink-0">
-                            ${esc(iniciales(entidad.nombre))}
+                            ${escaparHtml(iniciales(entidad.nombre))}
                         </div>
                         <div class="min-w-0">
-                            <h4 class="font-bold text-sm text-white truncate">${esc(entidad.nombre)}</h4>
+                            <h4 class="font-bold text-sm text-white truncate">${escaparHtml(entidad.nombre)}</h4>
                             <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                                 <span class="inline-flex items-center gap-1">
                                     <i class="fa-solid ${iconoTipo} text-[10px]"></i>
@@ -394,7 +383,7 @@ function renderMensualesEntidad(entidad) {
                class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition-colors">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-sm font-semibold text-white truncate">${esc(deuda.descripcion || "Deuda mensual")}</span>
+                        <span class="text-sm font-semibold text-white truncate">${escaparHtml(deuda.descripcion || "Deuda mensual")}</span>
                         <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                             cancelada
                                 ? "bg-slate-700 text-slate-400 border border-slate-600"
@@ -418,7 +407,7 @@ function renderMensualesEntidad(entidad) {
 
 function formatoResumenMensual(monto) {
     if (deudasState.filtroMoneda === "todas") {
-        return `Σ ${formatearNumero(monto)}`;
+        return formatoMontoAgregado(monto);
     }
     return formatoMoneda(monto, Number(deudasState.filtroMoneda));
 }
@@ -468,8 +457,8 @@ function renderSaldosEntidad(entidad) {
         return `
             <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
-                    <span>${esc(info?.nombre || `Moneda ${monedaId}`)}</span>
-                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${esc(info?.simbolo || "$")}</span>
+                    <span>${escaparHtml(info?.nombre || `Moneda ${monedaId}`)}</span>
+                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escaparHtml(info?.simbolo || "$")}</span>
                 </div>
                 <div class="space-y-1 text-xs">
                     <div class="flex justify-between text-slate-400">
@@ -548,10 +537,10 @@ function renderDeudasEntidad(entidad) {
                     <td class="py-2 font-medium">${fechaLegible(pago.fecha)}</td>
                     <td class="py-2 font-bold text-emerald-400">${formatoMoneda(pago.monto, monedaId)}</td>
                     <td class="py-2 text-slate-400">
-                        ${esc(cuenta?.nombre || `Cuenta ${pago.cuenta_id}`)}
+                        ${escaparHtml(cuenta?.nombre || `Cuenta ${pago.cuenta_id}`)}
                         ${monedaDistinta ? `<i class="fa-solid fa-triangle-exclamation text-amber-400 ml-1" title="Cuenta en otra moneda, sin conversión"></i>` : ""}
                     </td>
-                    <td class="py-2 text-slate-400 truncate max-w-[140px]">${esc(pago.descripcion || "Sin nota")}</td>
+                    <td class="py-2 text-slate-400 truncate max-w-[140px]">${escaparHtml(pago.descripcion || "Sin nota")}</td>
                     <td class="py-2 text-right space-x-1">
                         <button type="button" data-accion="editar-pago" data-deuda-id="${deuda.id}" data-pago-id="${pago.id}" title="Editar abono" class="p-1 hover:text-white text-slate-400">
                             <i class="fa-solid fa-pen text-[11px]"></i>
@@ -572,7 +561,7 @@ function renderDeudasEntidad(entidad) {
                                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
                                 : "bg-rose-500/10 text-rose-400 border border-rose-500/30"
                         }">
-                            <i class="fa-solid ${esCobrar ? "fa-arrow-down-left" : "fa-arrow-up-right"} text-[10px]"></i>
+                            <i class="fa-solid ${esCobrar ? "fa-arrow-down" : "fa-arrow-up"} text-[10px]"></i>
                             ${esCobrar ? "Me deben" : "Yo debo"}
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${estadoClase}">
@@ -601,7 +590,7 @@ function renderDeudasEntidad(entidad) {
 
                 <div class="py-3 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                     <div class="md:col-span-7">
-                        <h4 class="font-bold text-sm sm:text-base text-white">${esc(deuda.descripcion || "Deuda sin descripción")}</h4>
+                        <h4 class="font-bold text-sm sm:text-base text-white">${escaparHtml(deuda.descripcion || "Deuda sin descripción")}</h4>
                         <div class="flex items-center gap-3 text-xs text-slate-400 mt-1">
                             <span>Vencimiento:
                                 <strong class="${deuda.estado === "vencida" ? "text-rose-400 font-semibold" : "text-slate-300"}">${fechaLegible(deuda.vencimiento)}</strong>
@@ -744,7 +733,7 @@ function poblarSelectEntidadesDeuda(seleccionadaId) {
 
     select.disabled = false;
     select.innerHTML = deudasState.entidades
-        .map(entidad => `<option value="${entidad.id}">${esc(entidad.nombre)} (${tipoEntidadLabel(entidad.tipo).toLowerCase()})</option>`)
+        .map(entidad => `<option value="${entidad.id}">${escaparHtml(entidad.nombre)} (${tipoEntidadLabel(entidad.tipo).toLowerCase()})</option>`)
         .join("");
 
     if (seleccionadaId != null) select.value = String(seleccionadaId);
@@ -1014,8 +1003,8 @@ async function abrirModalPago(deudaId, pagoId = null) {
     titulo.innerHTML = pago
         ? '<i class="fa-solid fa-pen-to-square text-emerald-400"></i> <span>Editar Abono</span>'
         : esCobrar
-            ? '<i class="fa-solid fa-arrow-down-left text-emerald-400"></i> <span>Registrar Cobro</span>'
-            : '<i class="fa-solid fa-arrow-up-right text-rose-400"></i> <span>Registrar Pago</span>';
+            ? '<i class="fa-solid fa-arrow-down text-emerald-400"></i> <span>Registrar Cobro</span>'
+            : '<i class="fa-solid fa-arrow-up text-rose-400"></i> <span>Registrar Pago</span>';
 
     deudasEl("pagoDeudaId").value = deuda.id;
     deudasEl("pagoEditId").value = pago ? pago.id : "";
@@ -1143,7 +1132,7 @@ function abrirEliminarDeuda(deudaId) {
 
     deudasState.deudaParaEliminar = deuda;
     deudasEl("detalleDeudaEliminar").innerHTML = `
-        <strong>${esc(deuda.descripcion || "Deuda sin descripción")}</strong> ·
+        <strong>${escaparHtml(deuda.descripcion || "Deuda sin descripción")}</strong> ·
         Original: ${formatoMoneda(deuda.monto_original, deuda.moneda_id)} ·
         Pendiente: ${formatoMoneda(deuda.pendiente, deuda.moneda_id)}`;
 
@@ -1181,7 +1170,7 @@ function abrirEliminarPago(deudaId, pagoId) {
     deudasEl("detallePagoEliminar").innerHTML = `
         Monto: <strong>${formatoMoneda(pago.monto, deuda.moneda_id)}</strong> ·
         Fecha: ${fechaLegible(pago.fecha)} ·
-        Cuenta: ${esc(cuenta?.nombre || `Cuenta ${pago.cuenta_id}`)}`;
+        Cuenta: ${escaparHtml(cuenta?.nombre || `Cuenta ${pago.cuenta_id}`)}`;
 
     abrirModal("modalEliminarPago");
 }
@@ -1247,7 +1236,7 @@ function configurarFiltroMonedas() {
 
     select.innerHTML = '<option value="todas">Todas las monedas</option>'
         + deudasState.monedas
-            .map(moneda => `<option value="${moneda.id}">${esc(moneda.nombre)} (${esc(moneda.simbolo)})</option>`)
+            .map(moneda => `<option value="${moneda.id}">${escaparHtml(moneda.nombre)} (${escaparHtml(moneda.simbolo)})</option>`)
             .join("");
     select.value = deudasState.filtroMoneda;
 }
@@ -1378,24 +1367,6 @@ function enlazarEventos() {
         if (tipo === "eliminar-pago") abrirEliminarPago(deudaId, pagoId);
     });
 
-    document.querySelectorAll(".modal-cerrar").forEach(boton => {
-        boton.addEventListener("click", () => {
-            const modalId = boton.dataset.modal || boton.closest('[role="dialog"]')?.id;
-            if (modalId) cerrarModal(modalId);
-        });
-    });
-
-    document.querySelectorAll('[role="dialog"]').forEach(modal => {
-        modal.addEventListener("click", event => {
-            if (event.target === modal) cerrarModal(modal.id);
-        });
-    });
-
-    window.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            document.querySelectorAll('[role="dialog"]').forEach(modal => modal.classList.add("hidden"));
-        }
-    });
 }
 
 async function initDeudas() {

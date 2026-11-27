@@ -50,21 +50,6 @@ function cerrarSesion() {
 // ==================== UTILIDADES ====================
 
 /**
- * Escapa texto para insertarlo de forma segura dentro de HTML.
- * @param {*} valor
- * @returns {string}
- */
-function escaparHtml(valor) {
-    return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-    }[caracter]));
-}
-
-/**
  * Realiza una petición HTTP genérica a la API.
  * @param {string} path - Ruta de la petición (sin incluir baseUrl)
  * @param {Object} options - Opciones de configuración
@@ -300,47 +285,6 @@ async function uploadFile(path, file) {
 function redirigirLogin() {
     const estaEnPages = window.location.pathname.includes('/pages/');
     window.location.href = estaEnPages ? 'login.html' : 'pages/login.html';
-}
-
-/**
- * Formatea un monto como moneda con un símbolo dado.
- * @param {number} monto
- * @param {string} simbolo - Símbolo de la moneda (por defecto '$').
- * @returns {string}
- */
-function formatearDinero(monto, simbolo = '$') {
-    const numero = Number(monto) || 0;
-    return simbolo + numero.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-/**
- * Convierte fecha ISO (YYYY-MM-DD) al formato que espera la API (dd-mm-YYYY).
- * @param {string} iso - Fecha en formato YYYY-MM-DD (de input date) o vacío.
- * @returns {string|null} null si no hay fecha (la API usará hoy).
- */
-function fechaParaAPI(iso) {
-    if (!iso) return null;
-    const [anio, mes, dia] = iso.split('-');
-    return `${dia}-${mes}-${anio}`;
-}
-
-/**
- * Convierte una fecha ISO (YYYY-MM-DD) a formato de display dd/mm/YYYY.
- * @param {string} iso
- * @returns {string}
- */
-function formatearFechaLegible(iso) {
-    if (!iso) return '—';
-    const [anio, mes, dia] = iso.split('-');
-    return `${dia}/${mes}/${anio}`;
-}
-
-/**
- * Devuelve la fecha de hoy en formato ISO (YYYY-MM-DD).
- * @returns {string}
- */
-function fechaHoyISO() {
-    return new Date().toISOString().split('T')[0];
 }
 
 /**

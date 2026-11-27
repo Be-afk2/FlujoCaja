@@ -9,16 +9,16 @@ const subtiposCache = {};
 
 // Clases completas (no interpoladas) para que Tailwind las detecte al compilar.
 const PALETA_CATEGORIAS = [
-    { icono: 'restaurant', chip: 'bg-orange-500/20 text-orange-400', dot: 'bg-orange-400' },
-    { icono: 'directions_car', chip: 'bg-blue-500/20 text-blue-400', dot: 'bg-blue-400' },
-    { icono: 'home', chip: 'bg-purple-500/20 text-purple-400', dot: 'bg-purple-400' },
-    { icono: 'shopping_bag', chip: 'bg-emerald-500/20 text-emerald-400', dot: 'bg-emerald-400' },
-    { icono: 'theater_comedy', chip: 'bg-pink-500/20 text-pink-400', dot: 'bg-pink-400' },
-    { icono: 'fitness_center', chip: 'bg-red-500/20 text-red-400', dot: 'bg-red-400' },
-    { icono: 'medical_services', chip: 'bg-cyan-500/20 text-cyan-400', dot: 'bg-cyan-400' },
-    { icono: 'school', chip: 'bg-indigo-500/20 text-indigo-400', dot: 'bg-indigo-400' },
-    { icono: 'bolt', chip: 'bg-amber-500/20 text-amber-400', dot: 'bg-amber-400' },
-    { icono: 'local_mall', chip: 'bg-teal-500/20 text-teal-400', dot: 'bg-teal-400' },
+    { icono: 'fa-solid fa-utensils', chip: 'bg-orange-500/20 text-orange-400', dot: 'bg-orange-400' },
+    { icono: 'fa-solid fa-car', chip: 'bg-blue-500/20 text-blue-400', dot: 'bg-blue-400' },
+    { icono: 'fa-solid fa-house', chip: 'bg-purple-500/20 text-purple-400', dot: 'bg-purple-400' },
+    { icono: 'fa-solid fa-bag-shopping', chip: 'bg-emerald-500/20 text-emerald-400', dot: 'bg-emerald-400' },
+    { icono: 'fa-solid fa-masks-theater', chip: 'bg-pink-500/20 text-pink-400', dot: 'bg-pink-400' },
+    { icono: 'fa-solid fa-dumbbell', chip: 'bg-red-500/20 text-red-400', dot: 'bg-red-400' },
+    { icono: 'fa-solid fa-briefcase-medical', chip: 'bg-cyan-500/20 text-cyan-400', dot: 'bg-cyan-400' },
+    { icono: 'fa-solid fa-graduation-cap', chip: 'bg-indigo-500/20 text-indigo-400', dot: 'bg-indigo-400' },
+    { icono: 'fa-solid fa-bolt', chip: 'bg-amber-500/20 text-amber-400', dot: 'bg-amber-400' },
+    { icono: 'fa-solid fa-store', chip: 'bg-teal-500/20 text-teal-400', dot: 'bg-teal-400' },
 ];
 
 function estiloCategoria(idx) {
@@ -89,7 +89,7 @@ function renderCategorias(tipos, subtiposPorTipo) {
             <div class="p-5 border-b border-border-dark flex justify-between items-center bg-slate-800/50">
                 <div class="flex items-center gap-4">
                     <div class="size-12 rounded-xl ${estilo.chip} flex items-center justify-center">
-                        <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">${estilo.icono}</span>
+                        <i class="${estilo.icono} text-2xl" aria-hidden="true"></i>
                     </div>
                     <div>
                         <h3 class="font-bold text-lg text-white">${tipo.nombre}</h3>
@@ -99,11 +99,11 @@ function renderCategorias(tipos, subtiposPorTipo) {
                 <div class="flex gap-2">
                     <button type="button" data-accion="editar-tipo" data-id="${tipo.id}"
                         class="p-2 text-slate-500 hover:text-primary transition-colors" title="Editar categoría">
-                        <span class="material-symbols-outlined">edit</span>
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i>
                     </button>
                     <button type="button" data-accion="eliminar-tipo" data-id="${tipo.id}"
                         class="p-2 text-slate-500 hover:text-rose-400 transition-colors" title="Eliminar categoría">
-                        <span class="material-symbols-outlined">delete</span>
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -111,7 +111,7 @@ function renderCategorias(tipos, subtiposPorTipo) {
                 ${subtiposHtml}
                 <button type="button" data-accion="agregar-subtipo" data-id="${tipo.id}"
                     class="w-full flex items-center justify-center gap-2 p-3 text-sm text-slate-500 hover:text-primary transition-colors rounded-lg mt-1">
-                    <span class="material-symbols-outlined text-lg">add_box</span>
+                    <i class="fa-solid fa-square-plus text-lg" aria-hidden="true"></i>
                     Agregar subcategoría
                 </button>
             </div>

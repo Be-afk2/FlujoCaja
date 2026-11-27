@@ -1,12 +1,9 @@
+/* Estilos compartidos de todas las páginas. No duplicar en HTML ni CSS local. */
 @view-transition {
     navigation: auto;
 }
 
 body {
-    font-family: 'Inter', sans-serif;
-    background-color: #0f172a;
-    color: #e2e8f0;
-    overflow-x: hidden;
     animation: page-fade-in .18s ease-out;
 }
 
@@ -43,20 +40,21 @@ body {
 }
 
 .modal-enter {
-    animation: modalFadeIn .2s cubic-bezier(.16, 1, .3, 1) forwards;
+    animation: modal-fade-in .2s cubic-bezier(.16, 1, .3, 1) forwards;
 }
 
-.fade-in-suave {
-    animation: page-fade-in .18s ease-out;
-}
-
-@keyframes modalFadeIn {
+@keyframes modal-fade-in {
     from {
         opacity: 0;
         transform: scale(.96) translateY(6px);
     }
+
     to {
         opacity: 1;
         transform: scale(1) translateY(0);
     }
+}
+
+.fade-in-suave {
+    animation: page-fade-in .18s ease-out;
 }

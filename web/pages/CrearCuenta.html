@@ -5,22 +5,11 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+
     <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/fonts.css" />
-    <style>
-        @view-transition {
-            navigation: auto;
-        }
-
-        body {
-            animation: page-fade-in .18s ease-out;
-        }
-
-        @keyframes page-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-    </style>
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
     <title>Registro - CashFlow</title>
 </head>
 
@@ -43,8 +32,8 @@
                     <div class="flex flex-col gap-2">
                         <label class="text-slate-200 text-sm font-semibold ml-1">Nombre</label>
                         <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">person</span>
+                            <i
+                                class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl" aria-hidden="true"></i>
                             <input 
                                 id="inputNombre"
                                 class="w-full h-14 pl-12 pr-4 rounded-xl border border-navy-light bg-navy-muted text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
@@ -54,8 +43,8 @@
                     <div class="flex flex-col gap-2">
                         <label class="text-slate-200 text-sm font-semibold ml-1">Apellido</label>
                         <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">person</span>
+                            <i
+                                class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl" aria-hidden="true"></i>
                             <input 
                                 id="inputApellido"
                                 class="w-full h-14 pl-12 pr-4 rounded-xl border border-navy-light bg-navy-muted text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
@@ -65,15 +54,15 @@
                     <div class="flex flex-col gap-2">
                         <label class="text-slate-200 text-sm font-semibold ml-1">Contraseña</label>
                         <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock</span>
+                            <i
+                                class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl" aria-hidden="true"></i>
                             <input 
                                 id="inputPassword"
                                 class="w-full h-14 pl-12 pr-12 rounded-xl border border-navy-light bg-navy-muted text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
                                 placeholder="Crea una contraseña" type="password" />
                             <button class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                                 type="button" id="btnTogglePassword">
-                                <span class="material-symbols-outlined text-xl">visibility</span>
+                                <i class="fa-solid fa-eye text-xl" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -83,8 +72,8 @@
                         type="button"
                         class="mt-4 w-full h-14 bg-primary hover:bg-emerald-500 text-background-light font-bold text-lg rounded-xl shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2 group">
                         Crear Cuenta
-                        <span
-                            class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        <i
+                            class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
                     </button>
                 </form>
                 <!-- Footer Links -->
@@ -120,7 +109,7 @@
                         </button>
                         <button
                             class="flex items-center justify-center gap-2 h-12 rounded-xl bg-navy-muted border border-navy-light hover:bg-navy-light transition-colors text-white text-sm font-medium">
-                            <span class="material-symbols-outlined text-xl">ios</span>
+                            <i class="fa-brands fa-apple text-xl" aria-hidden="true"></i>
                             Apple
                         </button>
                     </div>
@@ -141,6 +130,7 @@
 </body>
 
 </html>
+<script src="../js/formato.js"></script>
 <script src="../js/funciones.js"></script>
 <script src="../js/validacion.js"></script>
 <script src="../js/notificaciones.js"></script>

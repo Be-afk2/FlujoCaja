@@ -41,10 +41,6 @@ const dmEl = id => document.getElementById(id);
 
 // ==================== HELPERS ====================
 
-function dmEsc(valor) {
-    return typeof escaparHtml === "function" ? escaparHtml(valor) : String(valor ?? "");
-}
-
 function dmNum(valor) {
     const numero = Number(valor);
     return Number.isFinite(numero) ? numero : 0;
@@ -55,10 +51,7 @@ function dmNotificarCambio() {
 }
 
 function dmFormatearNumero(valor) {
-    return dmNum(valor).toLocaleString("es-AR", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    });
+    return formatoNumero(dmNum(valor));
 }
 
 function dmMoneda(monedaId) {
@@ -70,31 +63,26 @@ function dmSimbolo(monedaId) {
 }
 
 function dmImporte(monto, monedaId) {
-    return `${dmSimbolo(monedaId)} ${dmFormatearNumero(monto)}`;
+    return formatoMonto(monto, dmSimbolo(monedaId));
 }
 
 function dmImporteFiltro(monto) {
     if (dmState.filtros.moneda === "todas") {
-        return `Σ ${dmFormatearNumero(monto)}`;
+        return formatoMontoAgregado(monto);
     }
     return dmImporte(monto, Number(dmState.filtros.moneda));
 }
 
 function dmFechaLegible(fecha) {
-    if (!fecha) return "—";
-    return typeof formatearFechaLegible === "function"
-        ? formatearFechaLegible(String(fecha).slice(0, 10))
-        : String(fecha).slice(0, 10);
+    return formatearFechaLegible(fecha);
 }
 
 function dmFechaInput(fecha) {
-    return fecha ? String(fecha).slice(0, 10) : "";
+    return formatoFechaInput(fecha);
 }
 
 function dmHoyISO() {
-    return typeof fechaHoyISO === "function"
-        ? fechaHoyISO()
-        : new Date().toISOString().split("T")[0];
+    return fechaHoyISO();
 }
 
 function dmTipoNombre(tipoId) {
@@ -183,15 +171,11 @@ function dmRestaurarBoton(boton) {
 }
 
 function dmAbrirModal(id) {
-    const modal = dmEl(id);
-    if (!modal) return;
-    modal.classList.remove("hidden");
-    const primerCampo = modal.querySelector("input:not([type=hidden]), select, textarea");
-    if (primerCampo) primerCampo.focus();
+    abrirModalCompartido(id);
 }
 
 function dmCerrarModal(id) {
-    dmEl(id)?.classList.add("hidden");
+    cerrarModalCompartido(id);
 }
 
 function dmQueryLista() {
@@ -315,10 +299,10 @@ function dmTarjetaDeuda(deuda) {
         <div data-dm-id="${deuda.id}" class="p-3.5 rounded-xl border border-slate-800 border-l-4 ${borde} ${fondo} cursor-pointer transition-all">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <h4 class="font-bold text-sm text-white truncate">${dmEsc(deuda.descripcion || "Deuda mensual")}</h4>
+                    <h4 class="font-bold text-sm text-white truncate">${escaparHtml(deuda.descripcion || "Deuda mensual")}</h4>
                     <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-400 mt-1">
-                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-tag text-[9px]"></i>${dmEsc(dmTipoNombre(deuda.tipo_id))}</span>
-                        ${entidad ? `<span>•</span><span class="inline-flex items-center gap-1"><i class="fa-solid fa-user text-[9px]"></i>${dmEsc(entidad)}</span>` : ""}
+                        <span class="inline-flex items-center gap-1"><i class="fa-solid fa-tag text-[9px]"></i>${escaparHtml(dmTipoNombre(deuda.tipo_id))}</span>
+                        ${entidad ? `<span>•</span><span class="inline-flex items-center gap-1"><i class="fa-solid fa-user text-[9px]"></i>${escaparHtml(entidad)}</span>` : ""}
                         <span>•</span>
                         <span class="px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">${dmModalidadLabel(deuda.modalidad)}</span>
                     </div>
@@ -563,10 +547,10 @@ function dmRenderDetalle() {
                                    <td class="py-2 text-slate-400">${cuota.numero} · ${dmPeriodo(cuota)}</td>
                                    <td class="py-2 font-bold text-emerald-400">${dmImporte(pago.monto, monedaId)}</td>
                                    <td class="py-2 text-slate-400">
-                                       ${dmEsc(dmCuentaNombre(pago.cuenta_id))}
+                                       ${escaparHtml(dmCuentaNombre(pago.cuenta_id))}
                                        ${distinta ? '<i class="fa-solid fa-triangle-exclamation text-amber-400 ml-1" title="Cuenta en otra moneda, sin conversión"></i>' : ""}
                                    </td>
-                                   <td class="py-2 text-slate-400 truncate max-w-[140px]">${dmEsc(pago.descripcion || "Sin nota")}</td>
+                                   <td class="py-2 text-slate-400 truncate max-w-[140px]">${escaparHtml(pago.descripcion || "Sin nota")}</td>
                                    <td class="py-2 text-right space-x-1">
                                        <button type="button" data-dm-accion="editar-pago" data-cuota-id="${cuota.id}" data-pago-id="${pago.id}" title="Editar pago" class="p-1 hover:text-white text-slate-400">
                                            <i class="fa-solid fa-pen text-[11px]"></i>
@@ -587,16 +571,16 @@ function dmRenderDetalle() {
                 <div class="flex items-start justify-between gap-3 flex-wrap">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">${dmEsc(deuda.descripcion || "Deuda mensual")}</h2>
+                            <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight">${escaparHtml(deuda.descripcion || "Deuda mensual")}</h2>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${cancelada ? "bg-slate-700 text-slate-400 border border-slate-600" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"}">
                                 ${dmEstadoDeudaLabel(deuda.estado)}
                             </span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">${dmModalidadLabel(deuda.modalidad)}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">${dmEsc(dmMoneda(monedaId)?.nombre || "Moneda")}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">${escaparHtml(dmMoneda(monedaId)?.nombre || "Moneda")}</span>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">
-                            ${dmEsc(dmTipoNombre(deuda.tipo_id))}
-                            ${entidad ? ` · ${dmEsc(entidad)}` : ""}
+                            ${escaparHtml(dmTipoNombre(deuda.tipo_id))}
+                            ${entidad ? ` · ${escaparHtml(entidad)}` : ""}
                             · Inicio ${dmFechaLegible(deuda.fecha_inicio)}
                             ${esPlan ? ` · ${deuda.cuotas_totales} cuotas` : ""}
                         </p>
@@ -706,17 +690,17 @@ async function dmCargarTodo() {
 function dmPoblarFiltros() {
     const selectMoneda = dmEl("dmFiltroMoneda");
     selectMoneda.innerHTML = '<option value="todas">Todas las monedas</option>'
-        + dmState.monedas.map(moneda => `<option value="${moneda.id}">${dmEsc(moneda.nombre)} (${dmEsc(moneda.simbolo)})</option>`).join("");
+        + dmState.monedas.map(moneda => `<option value="${moneda.id}">${escaparHtml(moneda.nombre)} (${escaparHtml(moneda.simbolo)})</option>`).join("");
 
     const selectTipo = dmEl("dmFiltroTipo");
     selectTipo.innerHTML = '<option value="todas">Todas las categorías</option>'
-        + dmState.tipos.map(tipo => `<option value="${tipo.id}">${dmEsc(tipo.nombre)}</option>`).join("");
+        + dmState.tipos.map(tipo => `<option value="${tipo.id}">${escaparHtml(tipo.nombre)}</option>`).join("");
 }
 
 function dmPoblarEntidades() {
     const select = dmEl("dmEntidad");
     select.innerHTML = '<option value="">Sin entidad</option>'
-        + dmState.entidades.map(entidad => `<option value="${entidad.id}">${dmEsc(entidad.nombre)}</option>`).join("");
+        + dmState.entidades.map(entidad => `<option value="${entidad.id}">${escaparHtml(entidad.nombre)}</option>`).join("");
 }
 
 async function dmCargarCatalogos() {
@@ -742,11 +726,11 @@ async function dmCargarCatalogos() {
 
     const selectMonedaModal = dmEl("dmMoneda");
     selectMonedaModal.innerHTML = '<option value="">Seleccionar moneda</option>'
-        + dmState.monedas.map(moneda => `<option value="${moneda.id}">${dmEsc(moneda.nombre)} (${dmEsc(moneda.simbolo)})</option>`).join("");
+        + dmState.monedas.map(moneda => `<option value="${moneda.id}">${escaparHtml(moneda.nombre)} (${escaparHtml(moneda.simbolo)})</option>`).join("");
 
     const selectTipoModal = dmEl("dmTipo");
     selectTipoModal.innerHTML = '<option value="">Seleccionar categoría</option>'
-        + dmState.tipos.map(tipo => `<option value="${tipo.id}">${dmEsc(tipo.nombre)}</option>`).join("");
+        + dmState.tipos.map(tipo => `<option value="${tipo.id}">${escaparHtml(tipo.nombre)}</option>`).join("");
 
     await Promise.all([
         cargarSelectorCuentas("dmCuentaDefault", null, dmState.cuentas),
@@ -971,7 +955,7 @@ async function dmAbrirModalPago(cuotaId, pagoId = null) {
     dmEl("dmModalPagoTitulo").textContent = pago ? "Editar pago" : "Pagar cuota";
     dmEl("dmModalPagoSub").textContent = pago ? "Modificar el pago registrado" : "Registrar salida de dinero";
     dmEl("dmPagoInfo").innerHTML = `<i class="fa-solid fa-circle-info text-slate-500 mr-1"></i>
-        ${dmEsc(dmState.detalle.descripcion || "Deuda mensual")} · Cuota ${cuota.numero} (${dmPeriodo(cuota)})
+        ${escaparHtml(dmState.detalle.descripcion || "Deuda mensual")} · Cuota ${cuota.numero} (${dmPeriodo(cuota)})
         · Vence ${dmFechaLegible(cuota.fecha_limite)} · ${dmImporte(cuota.monto, dmState.detalle.moneda_id)}`;
     dmEl("dmPagoMonto").value = pago?.monto ?? cuota.monto;
     dmEl("dmPagoFecha").value = dmFechaInput(pago?.fecha) || dmHoyISO();
@@ -1090,7 +1074,7 @@ async function dmAbrirModalLote(deudaId = null) {
                     <input type="checkbox" checked data-cuota-id="${item.cuota_id}"
                         class="w-4 h-4 rounded text-emerald-500 bg-slate-900 border-slate-700 focus:ring-0 cursor-pointer" />
                     <div class="min-w-0">
-                        <p class="text-sm font-semibold text-white truncate">${dmEsc(item.descripcion || "Deuda mensual")}</p>
+                        <p class="text-sm font-semibold text-white truncate">${escaparHtml(item.descripcion || "Deuda mensual")}</p>
                         <p class="text-[11px] text-rose-400">Cuota ${item.numero} · ${dmPeriodo(item)} · ${dmDiasTexto(item.fecha_limite)}</p>
                     </div>
                 </div>
@@ -1283,22 +1267,6 @@ function dmEnlazarEventos() {
     dmEl("dmBtnLimpiarVacio")?.addEventListener("click", dmLimpiarFiltros);
 
     dmEl("dmListaLote")?.addEventListener("change", dmActualizarTotalLote);
-
-    document.querySelectorAll('[data-dm-cerrar]').forEach(boton => {
-        boton.addEventListener("click", () => dmCerrarModal(boton.dataset.dmCerrar));
-    });
-
-    document.querySelectorAll('[role="dialog"]').forEach(modal => {
-        modal.addEventListener("click", event => {
-            if (event.target === modal) dmCerrarModal(modal.id);
-        });
-    });
-
-    window.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            document.querySelectorAll('[role="dialog"]').forEach(modal => modal.classList.add("hidden"));
-        }
-    });
 
     dmEl("dmListaVencidas")?.addEventListener("click", dmManejarClickLista);
     dmEl("dmListaActivas")?.addEventListener("click", dmManejarClickLista);

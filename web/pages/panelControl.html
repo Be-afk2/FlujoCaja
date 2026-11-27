@@ -7,25 +7,17 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>FlujoCaja - Panel de Finanzas Personales</title>
     <!-- Tailwind precompilado -->
+
     <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/base.css" />
     <!-- Fuentes locales -->
     <link rel="stylesheet" href="../css/fonts.css" />
     <!-- Font Awesome local -->
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
     <style data-purpose="global-styles">
-        @view-transition {
-            navigation: auto;
-        }
 
         body {
-            font-family: 'Inter', sans-serif;
             background-color: #0f172a;
-            animation: page-fade-in .18s ease-out;
-        }
-
-        @keyframes page-fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
         }
 
         .income-active {
@@ -338,7 +330,7 @@
           <button type="button"
             class="flex-1 py-3 text-center font-semibold text-slate-500 hover:bg-slate-800/50 transition-all"
             id="editIncomeTab" onclick="setTipoEditar('income')">
-            <i class="fa-solid fa-arrow-down-to-bracket mr-2"></i>Ingreso
+            <i class="fa-solid fa-arrow-down mr-2"></i>Ingreso
           </button>
         </div>
         <form id="formEditar" class="space-y-4">
@@ -466,6 +458,8 @@
       </div>
     </div>
     <!-- END: Modal Pagar Cuota Mensual -->
+
+    <script src="../js/formato.js"></script>
 
     <script src="../js/funciones.js"></script>
     <script src="../js/notificaciones.js"></script>
