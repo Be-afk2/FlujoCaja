@@ -1209,7 +1209,7 @@ async function confirmarEliminarPago() {
 // ==================== CARGA Y EVENTOS ====================
 
 async function recargarTodo() {
-    const entidades = await get("entidades/");
+    const entidades = await getCached("entidades/");
     deudasState.entidades = Array.isArray(entidades) ? entidades : [];
 
     const existeSeleccionada = deudasState.entidades.some(
@@ -1263,8 +1263,8 @@ function actualizarTabsTipo() {
 
 async function cargarCatalogos() {
     const [monedas, cuentas] = await Promise.all([
-        get("monedas/"),
-        get("cuentas/"),
+        getCached("monedas/"),
+        getCached("cuentas/"),
     ]);
 
     deudasState.monedas = Array.isArray(monedas) ? monedas : [];

@@ -1,9 +1,8 @@
 import logging
 import shutil
-from bd.database import init_db
 from bd.bootstrap import bootstrap_db
 from bd.logging import get_console
-from bd.migrations import existing_tables, APP_TABLES
+from bd.migrations import existing_tables
 from config import DATABASE_PATH, DATA_DIR, EXE_DIR
 
 console = get_console()
@@ -20,11 +19,6 @@ def _migrar_db_legacy():
         logger.info("Base migrada de %s a %s", legacy, DATABASE_PATH)
 
 
-def _tablas_completas(tablas: set[str]) -> bool:
-    """Retorna True si estan presentes todas las tablas de la aplicacion."""
-    return APP_TABLES.issubset(tablas)
-
-
 def comprobar_y_crear_bd():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     _migrar_db_legacy()
@@ -35,10 +29,11 @@ def comprobar_y_crear_bd():
         console.print("[yellow]Base de datos no encontrada. Creando desde cero...[/yellow]")
         bootstrap_db()
         console.print("[green]Base de datos creada exitosamente.[/green]")
-    elif not _tablas_completas(tablas):
-        console.print("[yellow]Base de datos incompleta. Ejecutando migraciones pendientes...[/yellow]")
-        bootstrap_db()
-        console.print("[green]Base de datos actualizada correctamente.[/green]")
     else:
-        console.print("[green]Base de datos lista. Continuando normalmente.[/green]")
+        console.print("[cyan]Verificando y aplicando migraciones pendientes...[/cyan]")
+        # Aunque estén todas las tablas, una instalación puede seguir en una
+        # revisión anterior. En particular, 0006 normaliza User.id para que
+        # coincida con los UUID guardados en sesion.idUser.
+        bootstrap_db()
+        console.print("[green]Base de datos lista y actualizada.[/green]")
 

@@ -39,7 +39,7 @@ function simboloPara(cuentaId) {
 }
 
 async function cargarDatosMaestros() {
-    const [cuentas, monedas] = await Promise.all([get('cuentas/'), get('monedas/')]);
+    const [cuentas, monedas] = await Promise.all([getCached('cuentas/'), getCached('monedas/')]);
     cuentasGlobales = cuentas || [];
     monedaPorCuenta = {};
     simboloMoneda = {};
@@ -80,7 +80,7 @@ async function cargarDashboard() {
         const [resumen, movimientos, cuentas] = await Promise.all([
             get(`resumen/mensual?anio=${anio}&mes=${mes}&moneda_id=${monedaId}`),
             get(`movimientos/?cantidad=5&moneda_id=${monedaId}`),
-            get('cuentas/'),
+            getCached('cuentas/'),
         ]);
 
         // Moneda específica: sumar solo las cuentas de esa moneda.
@@ -140,8 +140,8 @@ async function renderTransaccionesRecientes(movimientos) {
 
     try {
         const [cuentas, tipos] = await Promise.all([
-            get('cuentas/'),
-            get('tipos/?cantidad=50'),
+            getCached('cuentas/'),
+            getCached('tipos/?cantidad=50'),
         ]);
         const cuentasMap = {};
         const simbolosMap = {};
@@ -272,7 +272,7 @@ async function renderCategoriasGasto() {
     try {
         const [resp, tipos] = await Promise.all([
             get(`movimientos/?cantidad=200&es_ingreso=false&moneda_id=${monedaId}${filtroDeuda}`),
-            get('tipos/?cantidad=50'),
+            getCached('tipos/?cantidad=50'),
         ]);
 
         const tiposMap = {};
@@ -359,8 +359,8 @@ async function cargarMovimientos() {
     try {
         const [resp, cuentas, tipos] = await Promise.all([
             get(`movimientos/?${filtrosQuery()}`),
-            get('cuentas/'),
-            get('tipos/?cantidad=50'),
+            getCached('cuentas/'),
+            getCached('tipos/?cantidad=50'),
         ]);
 
         const cuentasMap = {};
@@ -462,8 +462,8 @@ async function importarCSV(file) {
     }
 
     const [cuentas, tipos] = await Promise.all([
-        get('cuentas/'),
-        get('tipos/?cantidad=50'),
+        getCached('cuentas/'),
+        getCached('tipos/?cantidad=50'),
     ]);
     const cuentasPorNombre = {};
     cuentas.forEach(c => { cuentasPorNombre[c.nombre.toLowerCase()] = c.id; });

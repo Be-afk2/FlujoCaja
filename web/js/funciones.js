@@ -8,6 +8,10 @@ const CONFIG = {
 };
 
 const TOKEN_KEY = "auth_token";
+const CACHE_KEY_PREFIX = "flujocaja:catalog:";
+const DEFAULT_CACHE_TTL_MS = 45000;
+const inFlightRequests = new Map();
+let cacheGeneration = 0;
 
 const THEME_KEY = "app_theme";
 
@@ -19,9 +23,15 @@ function aplicarTemaGlobal() {
 aplicarTemaGlobal();
 
 function guardarToken(token) {
+    invalidateCatalogCache(true);
     sessionStorage.setItem(TOKEN_KEY, token);
     if (localStorage.getItem("remember_session") === "true") {
         localStorage.setItem(TOKEN_KEY, token);
+    } else {
+        // No conservar un token anterior recordado cuando el usuario inicia
+        // sesión con "Recordar sesión" desactivado. obtenerToken() usa
+        // localStorage como fallback al abrir una ventana nueva.
+        localStorage.removeItem(TOKEN_KEY);
     }
 }
 
@@ -30,6 +40,7 @@ function obtenerToken() {
 }
 
 function cerrarSesion() {
+    invalidateCatalogCache(true);
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem('deudas_mensuales_badge_cache');
     localStorage.removeItem(TOKEN_KEY);
@@ -65,50 +76,119 @@ function escaparHtml(valor) {
  */
 const PUBLIC_PATHS = ["auth/login", "auth/register", "health"];
 
-async function request(path, { method = 'GET', data = null, headers = {} } = {}) {
+function request(path, { method = 'GET', data = null, headers = {} } = {}) {
+    const metodo = method.toUpperCase();
+    const esSyncSinCambios = metodo === 'POST' && path === 'deudas-mensuales/sincronizar';
+    const clave = `${metodo}:${path}:${data == null ? '' : JSON.stringify(data)}`;
+    const pendiente = inFlightRequests.get(clave);
+    if (pendiente) return pendiente;
+
+    // Invalidar al comenzar una escritura para que ninguna lectura posterior
+    // reutilice catálogos anteriores mientras la mutación está en curso.
+    if (metodo !== 'GET' && !esSyncSinCambios) invalidateCatalogCache();
+
     const url = `${CONFIG.baseUrl}${path}`;
-    const requestHeaders = { ...CONFIG.headers, ...headers };
-    const token = obtenerToken();
-    if (token && !PUBLIC_PATHS.includes(path)) {
-        requestHeaders["Authorization"] = `Bearer ${token}`;
-    }
-    
-    const options = {
-        method,
-        headers: requestHeaders,
-        signal: AbortSignal.timeout(CONFIG.timeout)
-    };
-
-    if (data && (method === 'POST' || method === 'PUT')) {
-        options.body = JSON.stringify(data);
-    }
-
-    try {
-        const response = await fetch(url, options);
-        
-        if (response.status === 401 && !PUBLIC_PATHS.includes(path)) {
-            cerrarSesion();
-            redirigirLogin();
+    const requestPromise = (async () => {
+        const requestHeaders = { ...CONFIG.headers, ...headers };
+        const token = obtenerToken();
+        if (token && !PUBLIC_PATHS.includes(path)) {
+            requestHeaders["Authorization"] = `Bearer ${token}`;
         }
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ 
-                error: `HTTP ${response.status}: ${response.statusText}`,
-                status: response.status,
-                path: url
-            }));
-            
-            const error = new Error(errorData.error || errorData.message || errorData.detail || 'Error en la petición');
-            error.status = errorData.status || response.status;
-            error.data = errorData;
+        const options = {
+            method: metodo,
+            headers: requestHeaders,
+            signal: AbortSignal.timeout(CONFIG.timeout)
+        };
+
+        if (data && (metodo === 'POST' || metodo === 'PUT')) {
+            options.body = JSON.stringify(data);
+        }
+
+        try {
+            const response = await fetch(url, options);
+
+            if (response.status === 401 && !PUBLIC_PATHS.includes(path)) {
+                cerrarSesion();
+                redirigirLogin();
+            }
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({
+                    error: `HTTP ${response.status}: ${response.statusText}`,
+                    status: response.status,
+                    path: url
+                }));
+
+                const error = new Error(errorData.error || errorData.message || errorData.detail || 'Error en la petición');
+                error.status = errorData.status || response.status;
+                error.data = errorData;
+                throw error;
+            }
+
+            const resultado = await response.json();
+            if (
+                metodo !== 'GET' &&
+                (!esSyncSinCambios || Number(resultado?.cuotas_creadas) > 0)
+            ) invalidateCatalogCache();
+            return resultado;
+        } catch (error) {
+            console.error(`❌ Error en petición ${metodo} ${url}:`, error);
             throw error;
         }
+    })();
 
-        return await response.json();
+    inFlightRequests.set(clave, requestPromise);
+    requestPromise.then(
+        () => { if (inFlightRequests.get(clave) === requestPromise) inFlightRequests.delete(clave); },
+        () => { if (inFlightRequests.get(clave) === requestPromise) inFlightRequests.delete(clave); }
+    );
+    return requestPromise;
+}
+
+function invalidateCatalogCache(clearAllRequests = false) {
+    cacheGeneration += 1;
+    try {
+        for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+            const key = sessionStorage.key(i);
+            if (key?.startsWith(CACHE_KEY_PREFIX)) sessionStorage.removeItem(key);
+        }
     } catch (error) {
-        console.error(`❌ Error en petición ${method} ${url}:`, error);
-        throw error;
+        console.warn('No se pudo limpiar el cache de catálogos:', error);
     }
+    for (const key of inFlightRequests.keys()) {
+        if (clearAllRequests || key.startsWith('GET:')) inFlightRequests.delete(key);
+    }
+}
+
+/** Lee y cachea una respuesta de catálogo en sessionStorage. */
+async function getCached(path, ttlMs = DEFAULT_CACHE_TTL_MS) {
+    const cacheKey = `${CACHE_KEY_PREFIX}${path}`;
+    const ahora = Date.now();
+    try {
+        const guardado = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+        if (
+            guardado &&
+            Object.prototype.hasOwnProperty.call(guardado, 'value') &&
+            ahora - guardado.timestamp < ttlMs
+        ) {
+            return guardado.value;
+        }
+        sessionStorage.removeItem(cacheKey);
+    } catch (_) {
+        try { sessionStorage.removeItem(cacheKey); } catch (error) { /* storage no disponible */ }
+    }
+
+    const generacion = cacheGeneration;
+    const value = await request(path, { method: 'GET' });
+    if (generacion === cacheGeneration) {
+        try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), value }));
+        } catch (error) {
+            console.warn('No se pudo guardar el cache de catálogos:', error);
+        }
+    }
+    return value;
 }
 
 /**
@@ -133,7 +213,9 @@ async function post(path, data = {}) {
 /** Genera cuotas recurrentes pendientes antes de cargar vistas de deudas. */
 async function sincronizarDeudasMensuales() {
     const resultado = await post('deudas-mensuales/sincronizar');
-    window.dispatchEvent(new CustomEvent('deudas-mensuales-actualizadas'));
+    if (Number(resultado?.cuotas_creadas) > 0) {
+        window.dispatchEvent(new CustomEvent('deudas-mensuales-actualizadas'));
+    }
     return resultado;
 }
 
@@ -205,7 +287,9 @@ async function uploadFile(path, file) {
         throw new Error(errorData.error || 'Error al subir el archivo');
     }
 
-    return response.json();
+    const resultado = await response.json();
+    invalidateCatalogCache();
+    return resultado;
 }
 
 // ==================== HELPERS UI / DATOS ====================
@@ -295,7 +379,7 @@ async function cargarSubtipos(selectId, tipoId, seleccionado = null) {
         select.innerHTML = '<option value="">Seleccionar subtipo</option>';
         return;
     }
-    const resp = await get(`subtipos/?tipo_id=${tipoId}`);
+    const resp = await getCached(`subtipos/?tipo_id=${tipoId}`);
     select.innerHTML = '<option value="">Seleccionar subtipo</option>' +
         (resp.subtipos || []).map(s =>
             `<option value="${s.id}" ${Number(s.id) === Number(seleccionado) ? 'selected' : ''}>${s.nombre}</option>`
@@ -311,7 +395,7 @@ async function cargarSubtipos(selectId, tipoId, seleccionado = null) {
 async function cargarSelectorCuentas(selectId, seleccionado = null, cuentas = null) {
     const select = document.getElementById(selectId);
     if (!select) return;
-    const lista = cuentas || await get('cuentas/');
+    const lista = cuentas || await getCached('cuentas/');
     select.innerHTML = '<option value="">Seleccionar cuenta</option>' +
         lista.map(c => `<option value="${c.id}" data-moneda="${c.moneda_id}" ${Number(c.id) === Number(seleccionado) ? 'selected' : ''}>${escaparHtml(c.nombre)}</option>`).join('');
     return lista;
@@ -326,7 +410,7 @@ async function cargarSelectorCuentas(selectId, seleccionado = null, cuentas = nu
 async function cargarSelectorMonedas(selectId, seleccionado = null, monedas = null) {
     const select = document.getElementById(selectId);
     if (!select) return;
-    const lista = monedas || await get('monedas/');
+    const lista = monedas || await getCached('monedas/');
     select.innerHTML = '<option value="">Seleccionar moneda</option>' +
         lista.map(m => `<option value="${m.id}" ${Number(m.id) === Number(seleccionado) ? 'selected' : ''}>${escaparHtml(m.nombre)} (${escaparHtml(m.simbolo)})</option>`).join('');
     return lista;
@@ -340,7 +424,7 @@ async function cargarSelectorMonedas(selectId, seleccionado = null, monedas = nu
 async function cargarSelectorTipos(selectId, seleccionado = null) {
     const select = document.getElementById(selectId);
     if (!select) return;
-    const tipos = await get('tipos/?cantidad=50');
+    const tipos = await getCached('tipos/?cantidad=50');
     select.innerHTML = '<option value="">Seleccionar tipo</option>' +
         tipos.map(t => `<option value="${t.id}" ${Number(t.id) === Number(seleccionado) ? 'selected' : ''}>${t.nombre}</option>`).join('');
     return tipos;

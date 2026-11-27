@@ -97,6 +97,17 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - Backup intenta `wal_checkpoint(TRUNCATE)` y usa `sqlite3.Connection.backup`. Restaurar valida una copia temporal con `integrity_check`, dispone el engine, elimina sidecars `-wal`/`-shm` obsoletos y reemplaza `database.db` atómicamente.
 - Activar `foreign_keys=ON` destapó que `user.id` se guardaba como `CHAR(32)` sin guiones mientras los `user_id` usan `str(uuid)` con guiones: todo INSERT en `cuenta`/`movimiento` fallaba. La migración `20261120_0006_user_id_texto` normaliza los ids existentes a `VARCHAR(36)` y el downgrade hace lo inverso sobre las columnas relacionadas.
 
+## Cache de catálogos (Fase 12.1)
+
+- `getCached(path, ttlMs=45000)` guarda respuestas en `sessionStorage`; cuentas, monedas, tipos, subtipos y entidades usan este helper.
+- `request()` deduplica peticiones simultáneas por método, ruta y cuerpo. Las escrituras invalidan los catálogos al iniciar y completar; la sincronización de cuotas solo invalida si creó cuotas.
+- `guardarToken()` y `cerrarSesion()` invalidan cache y peticiones en curso para que no se compartan datos entre sesiones.
+
+## Componentes reutilizables (Fase 12.2)
+
+- `web/js/loadmenu.js` cachea `sidemenu.html` en `sessionStorage` con clave versionada. En cache miss pone un esqueleto y descarga el componente sin esperar para renderizar el resto de la página.
+- Nombre de usuario y badge se hidratan después de insertar el sidebar; usan `getCached()` para reutilizar requests y TTL de 45 s y 30 s respectivamente.
+
 ## Autenticación por petición (Fase 11.5)
 
 - `bd/crud/sesion.py` cachea `token → User` en memoria con `TTL_CACHE_AUTH = 5.0` s y lock (`threading.Lock`). Un request autenticado pasa de 2 SELECT a 0 dentro del TTL.

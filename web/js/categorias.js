@@ -38,7 +38,7 @@ async function cargarCategorias() {
     contenedor.innerHTML = '<div class="flex justify-center p-10 text-slate-500">Cargando categorías...</div>';
 
     try {
-        const tipos = await get('tipos/?cantidad=50');
+        const tipos = await getCached('tipos/?cantidad=50');
 
         if (!tipos || tipos.length === 0) {
             contenedor.innerHTML = '<div class="p-10 text-center text-slate-500 border-2 border-dashed border-slate-800 rounded-2xl">Aún no hay categorías. Crea la primera.</div>';
@@ -46,7 +46,7 @@ async function cargarCategorias() {
         }
 
         const subtiposPorTipo = await Promise.all(
-            tipos.map(t => get(`subtipos/?tipo_id=${t.id}`).catch(() => ({ subtipos: [] })))
+            tipos.map(t => getCached(`subtipos/?tipo_id=${t.id}`).catch(() => ({ subtipos: [] })))
         );
 
         Object.keys(subtiposCache).forEach(k => delete subtiposCache[k]);
@@ -164,7 +164,7 @@ async function guardarCategoria() {
 
 async function editarCategoria(tipoId) {
     try {
-        const tipos = await get('tipos/?cantidad=50');
+        const tipos = await getCached('tipos/?cantidad=50');
         const tipo = (tipos || []).find(t => Number(t.id) === Number(tipoId));
         if (!tipo) return;
 

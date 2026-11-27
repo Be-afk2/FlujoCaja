@@ -62,8 +62,10 @@ def crear_session_sqlmodel() -> Session:
 def guardar_sesion_bd(user_id: str) -> str | None:
     try:
         with crear_session_sqlmodel() as session:
-            sesion_antigua = obtener_sesion_db(session)
-            if sesion_antigua:
+            # Las versiones anteriores podían dejar más de una fila de
+            # sesión. Borrar solo la primera hacía que los tokens nuevos no
+            # validaran si una fila vieja quedaba antes en el orden de lectura.
+            for sesion_antigua in session.exec(select(Sesion)).all():
                 session.delete(sesion_antigua)
 
             nueva_sesion = Sesion(
@@ -110,8 +112,12 @@ def obtener_usuario_por_token(token: str, *, usar_cache: bool = True) -> User | 
 
     try:
         with crear_session_sqlmodel() as session:
-            sesion = obtener_sesion_db(session)
-            if not sesion or sesion.token != token:
+            # Buscar por token evita depender de que la tabla tenga una sola
+            # fila (las bases antiguas pueden contener sesiones duplicadas).
+            sesion = session.exec(
+                select(Sesion).where(Sesion.token == token)
+            ).first()
+            if not sesion:
                 return None
 
             user_id = UUID(sesion.idUser)

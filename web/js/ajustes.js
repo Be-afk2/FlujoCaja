@@ -95,7 +95,7 @@ async function cargarMonedas() {
     if (!tbody) return;
 
     try {
-        const monedas = await get('monedas/');
+        const monedas = await getCached('monedas/');
         if (!monedas || monedas.length === 0) {
             tbody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-slate-500">Aún no hay monedas registradas.</td></tr>';
             return;

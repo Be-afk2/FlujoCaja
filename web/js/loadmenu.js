@@ -1,20 +1,77 @@
-async function loadComponents() {
+const COMPONENT_CACHE_PREFIX = 'flujocaja:component:v1:';
 
-    const elements = document.querySelectorAll("[data-component]")
+function leerComponenteCache(file) {
+    try {
+        return sessionStorage.getItem(`${COMPONENT_CACHE_PREFIX}${file}`);
+    } catch (error) {
+        console.warn('No se pudo leer el cache de componentes:', error);
+        return null;
+    }
+}
 
-    for (const el of elements) {
+function guardarComponenteCache(file, html) {
+    try {
+        sessionStorage.setItem(`${COMPONENT_CACHE_PREFIX}${file}`, html);
+    } catch (error) {
+        console.warn('No se pudo guardar el cache de componentes:', error);
+    }
+}
 
-        const file = el.getAttribute("data-component")
+function mostrarEsqueletoComponente(element) {
+    element.innerHTML = `
+        <div class="p-6 space-y-4" aria-hidden="true">
+            <div class="h-8 w-32 rounded bg-slate-800 animate-pulse"></div>
+            <div class="space-y-2 pt-4">
+                <div class="h-10 rounded-lg bg-slate-800/70 animate-pulse"></div>
+                <div class="h-10 rounded-lg bg-slate-800/70 animate-pulse"></div>
+                <div class="h-10 rounded-lg bg-slate-800/70 animate-pulse"></div>
+            </div>
+        </div>`;
+}
 
-        const resp = await fetch(file)
-        const html = await resp.text()
+function prepararComponente(element) {
+    if (element.querySelector('.sidebar-link')) {
+        marcarMenuActivo();
+        // Estos valores dependen de la sesión y se cargan aparte del HTML base.
+        void cargarNombreUsuario();
+        void cargarBadgeDeudasMensuales();
+    }
+}
 
-        el.innerHTML = html
+async function cargarComponente(element, file) {
+    try {
+        const response = await fetch(file);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const html = await response.text();
+        guardarComponenteCache(file, html);
+        element.innerHTML = html;
+        prepararComponente(element);
+    } catch (error) {
+        console.warn(`No se pudo cargar el componente ${file}:`, error);
+        element.innerHTML = '<p class="p-6 text-sm text-slate-500">Menú no disponible</p>';
+    }
+}
+
+function loadComponents() {
+    const elementos = document.querySelectorAll('[data-component]');
+    const pendientes = [];
+
+    for (const element of elementos) {
+        const file = element.getAttribute('data-component');
+        const htmlCacheado = leerComponenteCache(file);
+        if (htmlCacheado) {
+            element.innerHTML = htmlCacheado;
+            prepararComponente(element);
+            continue;
+        }
+
+        // El contenido de la página aparece de inmediato; el componente llega
+        // en segundo plano y se conserva para las siguientes navegaciones.
+        mostrarEsqueletoComponente(element);
+        pendientes.push(cargarComponente(element, file));
     }
 
-    marcarMenuActivo()
-    cargarNombreUsuario()
-    cargarBadgeDeudasMensuales()
+    return Promise.all(pendientes);
 }
 
 /**
@@ -40,24 +97,9 @@ async function cargarBadgeDeudasMensuales() {
     if (!badge || typeof get !== 'function' || typeof obtenerToken !== 'function' || !obtenerToken()) return;
 
     try {
-        const cacheKey = 'deudas_mensuales_badge_cache';
-        const cacheTtlMs = 30000;
-        let resumen = null;
-        try {
-            const cache = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-            if (cache && Date.now() - cache.timestamp < cacheTtlMs) {
-                resumen = cache.resumen;
-            }
-        } catch (_) {
-            sessionStorage.removeItem(cacheKey);
-        }
-        if (!resumen) {
-            resumen = await get('deudas-mensuales/resumen');
-            sessionStorage.setItem(cacheKey, JSON.stringify({
-                timestamp: Date.now(),
-                resumen,
-            }));
-        }
+        const resumen = typeof getCached === 'function'
+            ? await getCached('deudas-mensuales/resumen', 30000)
+            : await get('deudas-mensuales/resumen');
         const cantidad = Number(resumen?.vencidas?.cantidad) || 0;
         badge.textContent = String(cantidad);
         badge.classList.toggle('hidden', cantidad === 0);
@@ -68,17 +110,16 @@ async function cargarBadgeDeudasMensuales() {
     }
 }
 
-window.addEventListener('deudas-mensuales-actualizadas', () => {
-    sessionStorage.removeItem('deudas_mensuales_badge_cache');
-    cargarBadgeDeudasMensuales();
-});
+window.addEventListener('deudas-mensuales-actualizadas', cargarBadgeDeudasMensuales);
 
 async function cargarNombreUsuario() {
     const nombreEl = document.getElementById('userName');
     if (!nombreEl || typeof get !== 'function') return;
 
     try {
-        const sesion = await get('auth');
+        const sesion = typeof getCached === 'function'
+            ? await getCached('auth', 45000)
+            : await get('auth');
         if (sesion?.user?.name) {
             nombreEl.textContent = sesion.user.name;
         }

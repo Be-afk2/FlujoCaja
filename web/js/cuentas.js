@@ -12,9 +12,9 @@ async function cargarCuentas() {
 
     try {
         const [cuentas, tiposCuenta, monedas] = await Promise.all([
-            get('cuentas/'),
-            get('cuentas/tipos-cuenta'),
-            get('monedas/'),
+            getCached('cuentas/'),
+            getCached('cuentas/tipos-cuenta'),
+            getCached('monedas/'),
         ]);
 
         const tiposMap = {};
@@ -98,8 +98,8 @@ async function abrirModalCuenta() {
 
     try {
         const [tipos, monedas] = await Promise.all([
-            get('cuentas/tipos-cuenta'),
-            get('monedas/'),
+            getCached('cuentas/tipos-cuenta'),
+            getCached('monedas/'),
         ]);
 
         const selTipo = document.getElementById('inputTipoCuenta');

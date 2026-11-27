@@ -721,10 +721,10 @@ function dmPoblarEntidades() {
 
 async function dmCargarCatalogos() {
     const [monedas, cuentas, tipos, entidades] = await Promise.all([
-        get("monedas/"),
-        get("cuentas/"),
-        get("tipos/?cantidad=50"),
-        get("entidades/"),
+        getCached("monedas/"),
+        getCached("cuentas/"),
+        getCached("tipos/?cantidad=50"),
+        getCached("entidades/"),
     ]);
 
     dmState.monedas = Array.isArray(monedas) ? monedas : [];

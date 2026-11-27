@@ -227,24 +227,26 @@ Alcance funcional:
 
 ### 12.1 Cache de peticiones y catálogos
 
-- [ ] Agregar en `web/js/funciones.js` un helper `getCached(path, ttlMs)` con
-      almacenamiento en `sessionStorage` (TTL 30-60 s).
-- [ ] Deduplicar peticiones concurrentes en `request()` (mapa de promesas
-      in-flight por `method + path`).
-- [ ] Aplicar cache a catálogos estables: `cuentas/`, `monedas/`, `tipos/`,
+- [x] Agregar en `web/js/funciones.js` un helper `getCached(path, ttlMs)` con
+      almacenamiento en `sessionStorage` (TTL por defecto 45 s).
+- [x] Deduplicar peticiones concurrentes en `request()` (mapa de promesas
+      in-flight por método, ruta y cuerpo).
+- [x] Aplicar cache a catálogos estables: `cuentas/`, `monedas/`, `tipos/`,
       `subtipos/`, `entidades/`.
-- [ ] Invalidar el cache tras mutaciones (`crear*`, `editar*`, `eliminar*`,
-      pagos) y al cerrar sesión.
-- [ ] Medir peticiones por navegación: objetivo ≤ 8 (hoy ~15).
+- [x] Invalidar el cache tras mutaciones (`crear*`, `editar*`, `eliminar*`,
+      pagos), cambio de sesión y restauración de backup.
+- [ ] Medir peticiones por navegación: objetivo ≤ 8 (hoy ~15). La reducción
+      está implementada al reutilizar catálogos y colapsar duplicados en curso;
+      falta medición de runtime en WebEngine para confirmar el objetivo.
 
 ### 12.2 Componentes reutilizables
 
-- [ ] Cachear `web/components/sidemenu.html` (sessionStorage) o inlinearlo en
-      una plantilla compartida.
-- [ ] Evitar bloquear el render esperando el sidebar: insertar markup base y
-      completar badge/nombre usuario después.
-- [ ] Revisar `cargarNombreUsuario()` y `cargarBadgeDeudasMensuales()` para que
-      no disparen peticiones redundantes con la página.
+- [x] Cachear `web/components/sidemenu.html` en `sessionStorage` por pestaña.
+- [x] Evitar bloquear el render esperando el sidebar: mostrar un esqueleto
+      inmediato y cargar el componente en segundo plano; completar badge y
+      nombre de usuario después de insertar el HTML.
+- [x] Revisar `cargarNombreUsuario()` y `cargarBadgeDeudasMensuales()` para
+      reutilizar `getCached()` (y la deduplicación in-flight) con TTL adecuado.
 
 ### 12.3 Tailwind precompilado
 
@@ -431,7 +433,8 @@ Alcance funcional:
 - [x] Fase 11.3: auto-sync fuera de los GET.
 - [ ] Fase 11.5: cache de autenticación.
 - [ ] Fase 11.6: tests y cierre de la Fase 11.
-- [ ] Fase 12.1-12.2: cache de catálogos y sidebar.
+- [ ] Fase 12.1: cache de catálogos (medición de requests pendiente).
+- [x] Fase 12.2: cache y carga asíncrona del sidebar.
 - [ ] Fase 12.5: `base.css` y helpers JS compartidos.
 - [ ] Fase 12.4: fuentes e iconos.
 - [ ] Fase 12.3: decisión e implementación de Tailwind.

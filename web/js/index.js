@@ -6,7 +6,6 @@ const ROUTES = {
 };
 
 const API_ENDPOINTS = {
-    AUTH_CHECK: "auth",
     TOKEN_LIFE: "health/token",
 };
 
@@ -30,58 +29,25 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 /**
  * Valida la sesión y redirige al panel de control si es válida.
- * Verifica primero el almacenamiento local, luego la API.
+ * Valida el token que exista en el almacenamiento de esta sesión.
  * @returns {Promise<boolean>} - True si la sesión es válida
  */
 async function validarYRedireccionarSesion() {
-    // Verificar sesión local primero
-    if (verificarSesionLocal()) {
-        console.log("✓ Sesión local activa");
-        
-        // Validar que el token siga siendo válido en la API
-        if (await verificarTokenLife()) {
-            redirigir(ROUTES.PANEL_CONTROL);
-            return true;
-        }
+    // El token puede estar solo en sessionStorage cuando el usuario no
+    // seleccionó "Recordar sesión". Validarlo sin convertirlo en persistente.
+    if (!obtenerToken()) {
+        console.log("✗ No hay token local");
+        return false;
     }
 
-    // Si no hay sesión local, verificar en la API
-    console.log("⚠ No hay sesión local, verificando API...");
-    if (await verificarSesionApi()) {
-        console.log("✓ Sesión API activa");
+    if (await verificarTokenLife()) {
+        console.log("✓ Token local válido");
         redirigir(ROUTES.PANEL_CONTROL);
         return true;
     }
 
-    console.log("✗ No hay sesión activa en ningún lugar");
+    console.log("✗ El token local no es válido");
     return false;
-}
-
-/**
- * Verifica si hay sesión recordada en localStorage.
- * @returns {boolean} - True si hay sesión recordada
- */
-function verificarSesionLocal() {
-    return localStorage.getItem("remember_session") === "true";
-}
-
-/**
- * Verifica la sesión contra la API.
- * @returns {Promise<boolean>} - True si la sesión es válida en la API
- */
-async function verificarSesionApi() {
-    try {
-        const sesion = await get(API_ENDPOINTS.AUTH_CHECK);
-        
-        if (sesion?.token) {
-            guardarSesion(sesion.token);
-            return true;
-        }
-        return false;
-    } catch (error) {
-        console.error("Error verificando sesión en API:", error);
-        return false;
-    }
 }
 
 /**
@@ -113,13 +79,6 @@ async function verificarTokenLife() {
         return false;
     }
 }
-
-function guardarSesion(token) {
-    localStorage.setItem("remember_session", "true");
-    guardarToken(token);
-    console.log("✓ Sesión guardada");
-}
-
 
 // ==================== UTILIDADES ====================
 
