@@ -1,5 +1,6 @@
-"""Integra assets de terceros (Tailwind, fuentes, Font Awesome) en web/vendor y web/fonts.
+"""Integra assets de terceros (fuentes, Font Awesome) en web/vendor y web/fonts.
 
+Tailwind se compila aparte con scripts/build_tailwind.py (no se descarga el CDN).
 Requiere internet en la máquina de desarrollo. Uso:
     python scripts/vendor_assets.py
 """
@@ -9,7 +10,6 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
-VENDOR = WEB / "vendor"
 FONTS = WEB / "fonts"
 CSS = WEB / "css"
 
@@ -18,8 +18,6 @@ CHROME_UA = (
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
 HEADERS = {"User-Agent": CHROME_UA}
-
-TAILWIND_URL = "https://cdn.tailwindcss.com"
 
 FONTS = [
     ("hanken-grotesk", "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&display=swap"),
@@ -48,11 +46,6 @@ def download(url: str, dest: pathlib.Path) -> None:
     with open(dest, "wb") as f:
         f.write(fetch(url))
     print(f"descargado: {dest} ({dest.stat().st_size} bytes)")
-
-
-def vendor_tailwind() -> None:
-    VENDOR.mkdir(parents=True, exist_ok=True)
-    download(TAILWIND_URL, VENDOR / "tailwind.js")
 
 
 def vendor_fonts() -> None:
@@ -91,7 +84,6 @@ def vendor_fontawesome() -> None:
 
 
 def main() -> None:
-    vendor_tailwind()
     vendor_fonts()
     vendor_fontawesome()
     print("Vendoring completo.")

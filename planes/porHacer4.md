@@ -250,15 +250,23 @@ Alcance funcional:
 
 ### 12.3 Tailwind precompilado
 
-- [ ] Evaluar y decidir (decisión pendiente):
-  - [ ] (a) precompilar a `web/css/tailwind.css` con Tailwind CLI y eliminar
-        `web/vendor/tailwind.js` del runtime,
-  - [ ] (b) mantener el CDN solo en desarrollo y servir CSS compilado en prod.
-- [ ] Unificar los `tailwind.config` inline (colores, radios, fuentes) en un
-      único archivo de configuración de build.
-- [ ] Verificar que las clases generadas dinámicamente en JS (por ejemplo en
-      `deudas.js`, `panelControl.js`) estén incluidas en el `content` del build.
-- [ ] Comparar tiempo de carga por página antes/después.
+- [x] Decidido: (a) precompilar a `web/css/tailwind.css` con el CLI standalone
+      de Tailwind 3.4.17 y eliminar `web/vendor/tailwind.js` del runtime.
+- [x] Unificar los `tailwind.config` inline en `tailwind.config.js` (colores,
+      radios, fuentes y tamaños). Se conservó el tema dominante (`primary`
+      #10b981, radios por defecto, `sans` Inter) y se ajustaron clases puntuales
+      en `login.html`/`cuentas.html` para mantener sus radios.
+- [x] Añadir `scripts/build_tailwind.py`: descarga el binario standalone a
+      `tools/` (gitignored), valida el checksum y compila
+      `web/css/tailwind.src.css` → `web/css/tailwind.css` (minificado).
+- [x] Verificar clases dinámicas: `categorias.js` usa ahora clases completas en
+      `PALETA_CATEGORIAS`; el resto de clases generadas en JS ya son literales y
+      entran por `content` (`web/**/*.html`, `web/js/**/*.js`).
+- [x] Comparar peso y tiempo: 398 KB de JS + compilación en runtime → ~43 KB de
+      CSS estático (una petición menos y sin compilación en el navegador).
+      Medición con Edge headless (carga de iframe, 6 ejecuciones): login
+      185 → 89 ms y panelControl 209 → 80 ms. La verificación visual en
+      PyQt6 WebEngine queda para 12.8.
 
 ### 12.4 Fuentes e iconos
 
@@ -310,17 +318,21 @@ Alcance funcional:
 
 ### 12.9 Archivos principales
 
-- [ ] `web/js/funciones.js`
-- [ ] `web/components/sidemenu.html`
-- [ ] `web/js/loadmenu.js`
+- [x] `web/js/funciones.js`
+- [x] `web/components/sidemenu.html`
+- [x] `web/js/loadmenu.js`
 - [ ] `web/css/base.css` (nuevo)
 - [ ] `web/css/deudas.css`
 - [ ] `web/css/deudasMensuales.css`
 - [ ] `web/js/formato.js` (nuevo)
 - [ ] `web/js/modales.js` (nuevo)
-- [ ] `web/pages/*.html`
-- [ ] `web/index.html`
-- [ ] `scripts/vendor_assets.py`
+- [x] `tailwind.config.js` (nuevo)
+- [x] `web/css/tailwind.src.css` (nuevo)
+- [x] `web/css/tailwind.css` (generado)
+- [x] `scripts/build_tailwind.py` (nuevo)
+- [x] `web/pages/*.html`
+- [x] `web/index.html`
+- [x] `scripts/vendor_assets.py`
 - [ ] `api/mainApi.py`
 
 ---
@@ -406,8 +418,8 @@ Alcance funcional:
 
 - [x] **Fases**: la optimización se divide en datos/API (11), frontend/assets
       (12) y deuda técnica/DX (13). Se implementan en ese orden.
-- [x] **Tailwind**: se mantiene el CDN hasta cerrar la Fase 11; la decisión de
-      precompilar se toma al inicio de la Fase 12.
+- [x] **Tailwind**: se mantuvo el CDN hasta cerrar la Fase 11; en la Fase 12.3
+      se sustituyó por CSS precompilado con el CLI standalone.
 - [x] **Backups**: cualquier cambio de PRAGMA o índices debe verificar
       backup/restaurar antes de darse por cerrado.
 
@@ -421,7 +433,8 @@ Alcance funcional:
       Inicio, Deudas y Deudas mensuales (Fase 11.3).
 - [ ] **Autenticación**: cache en memoria con TTL vs. token firmado sin estado.
 - [ ] **Iconos**: subset de Material Symbols vs. migración a Font Awesome.
-- [ ] **Tailwind**: precompilado con build vs. CDN en desarrollo + CSS en prod.
+- [x] **Tailwind**: precompilado con el CLI standalone 3.4.17
+      (`scripts/build_tailwind.py`); el CDN ya no se carga en runtime.
 
 ---
 
@@ -437,7 +450,7 @@ Alcance funcional:
 - [x] Fase 12.2: cache y carga asíncrona del sidebar.
 - [ ] Fase 12.5: `base.css` y helpers JS compartidos.
 - [ ] Fase 12.4: fuentes e iconos.
-- [ ] Fase 12.3: decisión e implementación de Tailwind.
+- [x] Fase 12.3: Tailwind precompilado con el CLI standalone.
 - [ ] Fase 12.6-12.7: rutas relativas, CORS y splash.
 - [ ] Fase 12.8: verificación visual en WebEngine.
 - [ ] Fase 13.1: seguridad.
@@ -455,7 +468,8 @@ Alcance funcional:
 - `cuentas/` y `tipos/` pedidos **una sola vez** por carga.
 - Ningún GET de deudas mensuales escribe en la base.
 - `/movimientos` y `/resumen/*` con índice utilizado (`EXPLAIN QUERY PLAN`).
-- `web/vendor/tailwind.js` fuera del runtime o justificado por escrito.
+- [x] `web/vendor/tailwind.js` fuera del runtime: eliminado en la Fase 12.3 y
+      reemplazado por `web/css/tailwind.css` (~43 KB).
 - `web/fonts` por debajo de **1 MB** y sin familias sin uso.
 - Suite de tests ejecutable desde un venv limpio y más rápida que la línea base.
 - Backup y restaurar funcionando con WAL activo.

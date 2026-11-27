@@ -5,27 +5,8 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/fonts.css" />
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#10b981",
-                        "background-dark": "#0f172a",
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.5rem",
-                        "lg": "0.75rem",
-                        "xl": "1rem",
-                        "full": "9999px"
-                    },
-                },
-            },
-        }
-    </script>
     <style>
         @view-transition {
             navigation: auto;
@@ -47,10 +28,10 @@
     <div class="w-full max-w-md">
         <!-- Login Card -->
         <div
-            class="bg-white dark:bg-slate-900 shadow-xl rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800">
+            class="bg-white dark:bg-slate-900 shadow-xl rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
             <!-- Header Section with Logo -->
             <div class="pt-10 pb-6 flex flex-col items-center">
-                <div class="bg-primary/10 p-3 rounded-lg mb-4">
+                <div class="bg-primary/10 p-3 rounded-xl mb-4">
                     <span class="material-symbols-outlined text-primary text-4xl">
                         account_balance_wallet
                     </span>
@@ -73,7 +54,7 @@
                             </span>
                             <input 
                                 id="inputUsername"
-                                class="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                                class="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
                                 name="username" placeholder="tu_usuario" type="text" />
                         </div>
                     </div>
@@ -94,7 +75,7 @@
                             </span>
                             <input
                                 id="inputPassword"
-                                class="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                                class="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
                                 name="password" placeholder="••••••••" type="password" />
                             <button
                                 id="btnTogglePassword"
@@ -111,7 +92,7 @@
                         <input 
                             id="inputRecordar"
                             type="checkbox" 
-                            class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-primary cursor-pointer" />
+                            class="w-4 h-4 rounded-lg border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-primary cursor-pointer" />
                         <label for="inputRecordar" class="text-sm text-slate-600 dark:text-slate-400 cursor-pointer">
                             Recordar contraseña
                         </label>
@@ -119,7 +100,7 @@
                     <!-- Submit Button -->
                     <button
                         id="btnLogin"
-                        class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-[0.98] mt-2"
+                        class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] mt-2"
                         type="button">
                         Iniciar Sesión
                     </button>

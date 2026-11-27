@@ -1,0 +1,4 @@
+/* Entrada del build de Tailwind. El CSS generado es web/css/tailwind.css. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

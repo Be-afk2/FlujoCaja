@@ -6,35 +6,12 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>FlujoCaja - Panel de Finanzas Personales</title>
-    <!-- Tailwind local -->
-    <script src="../vendor/tailwind.js"></script>
+    <!-- Tailwind precompilado -->
+    <link rel="stylesheet" href="../css/tailwind.css" />
     <!-- Fuentes locales -->
     <link rel="stylesheet" href="../css/fonts.css" />
     <!-- Font Awesome local -->
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            DEFAULT: '#10b77f',
-                            600: '#059666',
-                        }
-                    },
-                    borderRadius: {
-                        'lg': '0.5rem',
-                        'xl': '0.75rem',
-                        '2xl': '1rem',
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
     <style data-purpose="global-styles">
         @view-transition {
             navigation: auto;

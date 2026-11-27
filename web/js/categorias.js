@@ -7,26 +7,22 @@ let accionConfirmar = null;
 
 const subtiposCache = {};
 
+// Clases completas (no interpoladas) para que Tailwind las detecte al compilar.
 const PALETA_CATEGORIAS = [
-    { icono: 'restaurant', color: 'orange' },
-    { icono: 'directions_car', color: 'blue' },
-    { icono: 'home', color: 'purple' },
-    { icono: 'shopping_bag', color: 'emerald' },
-    { icono: 'theater_comedy', color: 'pink' },
-    { icono: 'fitness_center', color: 'red' },
-    { icono: 'medical_services', color: 'cyan' },
-    { icono: 'school', color: 'indigo' },
-    { icono: 'bolt', color: 'amber' },
-    { icono: 'local_mall', color: 'teal' },
+    { icono: 'restaurant', chip: 'bg-orange-500/20 text-orange-400', dot: 'bg-orange-400' },
+    { icono: 'directions_car', chip: 'bg-blue-500/20 text-blue-400', dot: 'bg-blue-400' },
+    { icono: 'home', chip: 'bg-purple-500/20 text-purple-400', dot: 'bg-purple-400' },
+    { icono: 'shopping_bag', chip: 'bg-emerald-500/20 text-emerald-400', dot: 'bg-emerald-400' },
+    { icono: 'theater_comedy', chip: 'bg-pink-500/20 text-pink-400', dot: 'bg-pink-400' },
+    { icono: 'fitness_center', chip: 'bg-red-500/20 text-red-400', dot: 'bg-red-400' },
+    { icono: 'medical_services', chip: 'bg-cyan-500/20 text-cyan-400', dot: 'bg-cyan-400' },
+    { icono: 'school', chip: 'bg-indigo-500/20 text-indigo-400', dot: 'bg-indigo-400' },
+    { icono: 'bolt', chip: 'bg-amber-500/20 text-amber-400', dot: 'bg-amber-400' },
+    { icono: 'local_mall', chip: 'bg-teal-500/20 text-teal-400', dot: 'bg-teal-400' },
 ];
 
 function estiloCategoria(idx) {
-    const e = PALETA_CATEGORIAS[idx % PALETA_CATEGORIAS.length];
-    return {
-        icono: e.icono,
-        chip: `bg-${e.color}-500/20 text-${e.color}-400`,
-        dot: `bg-${e.color}-400`,
-    };
+    return PALETA_CATEGORIAS[idx % PALETA_CATEGORIAS.length];
 }
 
 // ==================== CARGAR Y RENDERIZAR ====================

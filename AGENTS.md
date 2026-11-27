@@ -16,6 +16,7 @@ python main.py --api            # API only
 python main.py --api --debug    # API with debug logging
 python main.py --bd             # DB init only
 python main.py --web            # web shell only
+python scripts/build_tailwind.py # rebuild web/css/tailwind.css (standalone CLI)
 python -m pytest tests -v       # run tests (or .\run_tests.ps1)
 python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 ```
@@ -24,7 +25,7 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 
 - **Backend:** FastAPI (`api/mainApi.py`), routers in `api/routers/`
 - **DB:** SQLite (`database.db`), SQLModel (`bd/models/`), CRUD in `bd/crud/`
-- **Frontend:** static HTML/JS/Tailwind via CDN in `web/`, loaded by PyQt6 WebEngine
+- **Frontend:** static HTML/JS con Tailwind precompilado (`web/css/tailwind.css`) en `web/`, loaded by PyQt6 WebEngine
 - **Auth:** simple SQLite token (single-session, no JWT). Bearer token via `Authorization` header. Validated against `sesion` table.
   - Unprotected routes: `/auth/*` (login, register, session check), `/health`
   - Protected routes (require `Depends(validate_token)`): `/movimientos`, `/tipos`, `/subtipos`, `/cuentas`, `/monedas`, `/resumen`, `/entidades`, `/deudas`, `/deudas-mensuales`, `/health/token`, `/auth/me`, `/datos`
@@ -108,6 +109,15 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `web/js/loadmenu.js` cachea `sidemenu.html` en `sessionStorage` con clave versionada. En cache miss pone un esqueleto y descarga el componente sin esperar para renderizar el resto de la página.
 - Nombre de usuario y badge se hidratan después de insertar el sidebar; usan `getCached()` para reutilizar requests y TTL de 45 s y 30 s respectivamente.
 
+## Tailwind precompilado (Fase 12.3)
+
+- El runtime carga `web/css/tailwind.css` (minificado, ~43 KB) con un `<link>`; ya no se usa `web/vendor/tailwind.js` ni `tailwind.config` inline.
+- Configuración única en `tailwind.config.js` (colores, radios, fuentes y tamaños). `content` escanea `web/**/*.html` y `web/js/**/*.js`.
+- Build: `python scripts/build_tailwind.py` (o `--watch`). Descarga el CLI standalone 3.4.17 a `tools/` (gitignored), valida `sha256sums.txt` y compila `web/css/tailwind.src.css` → `web/css/tailwind.css`.
+- El CSS generado **se commitea**; si se añaden clases nuevas (incluidas en JS), hay que regenerarlo.
+- Las clases dinámicas deben ser literales completas: `PALETA_CATEGORIAS` en `categorias.js` ya no interpola `bg-${color}-...`. Evitar concatenar fragmentos de clases.
+- `scripts/vendor_assets.py` ya no descarga el CDN de Tailwind; solo fuentes y Font Awesome.
+
 ## Autenticación por petición (Fase 11.5)
 
 - `bd/crud/sesion.py` cachea `token → User` en memoria con `TTL_CACHE_AUTH = 5.0` s y lock (`threading.Lock`). Un request autenticado pasa de 2 SELECT a 0 dentro del TTL.
@@ -121,7 +131,7 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `User.id` is `uuid.UUID` en Python pero se guarda como texto con guiones (`GUID` en `bd/models/user.py`, `VARCHAR(36)`), igual que los `user_id`; NO volver al `Uuid` por defecto de SQLAlchemy (32 hex) porque rompe las FKs.
 - Password hashing uses `passlib.hash.bcrypt`.
 - `Movimiento.es_ingreso` inferred from `monto > 0`.
-- Tailwind configured via inline `<script>` in `index.html` (no build step).
+- Tailwind se compila con `scripts/build_tailwind.py`; no hay build step de JS ni Node en runtime. El CSS resultante se sirve como archivo estático.
 - Frontend uses `sessionStorage` for token (key: `auth_token`) and `localStorage` for `remember_session` flag.
 - `obtener_usuario_por_token()` only checks the **first** `Sesion` row → single active session by design; isolation tests log in users sequentially.
 - **No usar `backdrop-filter`/`backdrop-blur` en el frontend:** en Qt WebEngine/Windows provoca parpadeo de toda la vista al interactuar (bug de compositor GPU). Usar fondos translúcidos sin blur.

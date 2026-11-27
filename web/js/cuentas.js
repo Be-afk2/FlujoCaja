@@ -25,7 +25,7 @@ async function cargarCuentas() {
         renderCuentas(cuentas, tiposMap, monedasMap);
     } catch (error) {
         console.error('Error cargando cuentas:', error);
-        contenedor.innerHTML = '<div class="col-span-full text-center text-slate-500 p-8 border-2 border-dashed border-slate-800 rounded-xl">Error al cargar las cuentas.</div>';
+        contenedor.innerHTML = '<div class="col-span-full text-center text-slate-500 p-8 border-2 border-dashed border-slate-800 rounded-lg">Error al cargar las cuentas.</div>';
     }
 }
 
@@ -37,7 +37,7 @@ function renderCuentas(cuentas, tiposMap, monedasMap) {
     if (!contenedor) return;
 
     const tarjetaAdd = `
-        <div class="border-2 border-dashed border-slate-800 rounded-xl p-6 flex flex-col items-center justify-center text-slate-500 hover:border-primary hover:text-primary transition-all cursor-pointer group"
+        <div class="border-2 border-dashed border-slate-800 rounded-lg p-6 flex flex-col items-center justify-center text-slate-500 hover:border-primary hover:text-primary transition-all cursor-pointer group"
             data-purpose="add-account-shortcut">
             <div class="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center group-hover:bg-primary/10 transition-colors mb-3">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
@@ -49,7 +49,7 @@ function renderCuentas(cuentas, tiposMap, monedasMap) {
 
     if (!cuentas || cuentas.length === 0) {
         contenedor.innerHTML = `
-            <div class="col-span-full text-center text-slate-500 p-8 border-2 border-dashed border-slate-800 rounded-xl">
+            <div class="col-span-full text-center text-slate-500 p-8 border-2 border-dashed border-slate-800 rounded-lg">
                 No tienes cuentas. Añade la primera.
             </div>
             ${tarjetaAdd}`;
@@ -62,7 +62,7 @@ function renderCuentas(cuentas, tiposMap, monedasMap) {
         const tipo = tiposMap[c.tipo_id] || 'Cuenta';
         const saldo = Number(c.saldo).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         return `
-        <div class="account-card bg-dark-900 p-6 rounded-xl border border-slate-800 shadow-sm flex flex-col justify-between"
+        <div class="account-card bg-dark-900 p-6 rounded-lg border border-slate-800 shadow-sm flex flex-col justify-between"
             data-purpose="account-item">
             <div class="flex justify-between items-start mb-4">
                 <div class="p-2 bg-blue-500/10 rounded-lg">

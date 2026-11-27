@@ -15,7 +15,7 @@ La app también se empaqueta como `.exe` de Windows (`dist\FlujoCaja\FlujoCaja.e
 - **Backend:** Python, FastAPI, Uvicorn
 - **Base de datos:** SQLite, SQLModel, SQLAlchemy, Alembic
 - **Validación:** Pydantic, Passlib (bcrypt)
-- **Frontend:** HTML, JavaScript, Tailwind CSS (vía CDN)
+- **Frontend:** HTML, JavaScript, Tailwind CSS precompilado (`web/css/tailwind.css`)
 - **Escritorio:** PyQt6, PyQt6-WebEngine
 - **CLI heredada:** Rich, Questionary
 
