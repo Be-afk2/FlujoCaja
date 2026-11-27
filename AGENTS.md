@@ -133,6 +133,17 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `web/css/deudas.css` y `web/css/deudasMensuales.css` se eliminaron al quedar sus estilos compartidos en `base.css`.
 - No usar `backdrop-filter`/`backdrop-blur`: Qt WebEngine en Windows parpadea al interactuar.
 
+## Rutas API y CORS (Fase 12.6)
+
+- La UI se sirve desde el mismo origen en `/app/`; `CONFIG.baseUrl` es `/` y `rutaAPI()` normaliza las rutas de API sin fijar host ni puerto en el frontend.
+- Las descargas CSV/backup y el upload de restauración usan `rutaAPI()` y el token Bearer.
+- CORS solo permite `http://127.0.0.1:8000` y `http://localhost:8000`; métodos `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS` y headers `Authorization`, `Content-Type`.
+
+## Splash (Fase 12.7)
+
+- `web/index.html` es una pantalla de carga mínima, sin Tailwind ni fuentes; incluye solo `base.css`, estilos pequeños del spinner y los scripts necesarios para leer el token.
+- `web/js/index.js` mantiene la validación de token contra `health/token`, respeta `sessionStorage`/`localStorage` y redirige a panel o login. No imprimir el token en consola.
+
 ## Autenticación por petición (Fase 11.5)
 
 - `bd/crud/sesion.py` cachea `token → User` en memoria con `TTL_CACHE_AUTH = 5.0` s y lock (`threading.Lock`). Un request autenticado pasa de 2 SELECT a 0 dentro del TTL.

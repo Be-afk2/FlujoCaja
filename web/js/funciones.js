@@ -1,11 +1,15 @@
 // ==================== CONFIGURACIÓN ====================
 const CONFIG = {
-    baseUrl: 'http://127.0.0.1:8000/',
+    baseUrl: '/',
     timeout: 5000,
     headers: {
         'Content-Type': 'application/json'
     }
 };
+
+function rutaAPI(path) {
+    return `${CONFIG.baseUrl}${String(path).replace(/^\/+/, '')}`;
+}
 
 const TOKEN_KEY = "auth_token";
 const CACHE_KEY_PREFIX = "flujocaja:catalog:";
@@ -72,7 +76,7 @@ function request(path, { method = 'GET', data = null, headers = {} } = {}) {
     // reutilice catálogos anteriores mientras la mutación está en curso.
     if (metodo !== 'GET' && !esSyncSinCambios) invalidateCatalogCache();
 
-    const url = `${CONFIG.baseUrl}${path}`;
+    const url = rutaAPI(path);
     const requestPromise = (async () => {
         const requestHeaders = { ...CONFIG.headers, ...headers };
         const token = obtenerToken();
@@ -230,7 +234,7 @@ async function putRequest(path, data = {}) {
  */
 async function downloadFile(path, nombreArchivo) {
     const token = obtenerToken();
-    const response = await fetch(`${CONFIG.baseUrl}${path}`, {
+    const response = await fetch(rutaAPI(path), {
         headers: token ? { "Authorization": `Bearer ${token}` } : {}
     });
 
@@ -261,7 +265,7 @@ async function uploadFile(path, file) {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await fetch(`${CONFIG.baseUrl}${path}`, {
+    const response = await fetch(rutaAPI(path), {
         method: 'POST',
         headers: token ? { "Authorization": `Bearer ${token}` } : {},
         body: formData

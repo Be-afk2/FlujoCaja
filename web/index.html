@@ -1,134 +1,55 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en">
-
+<!doctype html>
+<html lang="es" class="dark">
 <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>FlujoCaja | Loading</title>
-
-    <link rel="stylesheet" href="css/tailwind.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>FlujoCaja</title>
     <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
     <style>
-
-        @keyframes subtle-pulse {
-
-            0%,
-            100% {
-                opacity: 0.8;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 1;
-                transform: scale(1.02);
-            }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            background: #0f172a;
+            color: #e2e8f0;
+            font: 16px/1.5 system-ui, sans-serif;
         }
 
-        @keyframes progress-slide {
-            0% {
-                transform: translateX(-100%);
-            }
-
-            50% {
-                transform: translateX(0%);
-            }
-
-            100% {
-                transform: translateX(100%);
-            }
+        main {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: 1.5rem;
         }
 
-        .animate-logo {
-            animation: subtle-pulse 3s ease-in-out infinite;
+        .spinner {
+            width: 1rem;
+            height: 1rem;
+            flex: 0 0 auto;
+            border: 2px solid #334155;
+            border-top-color: #10b981;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
         }
 
-        .loading-bar-inner {
-            animation: progress-slide 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
-        .glass-blur {
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+        @media (prefers-reduced-motion: reduce) {
+            .spinner { animation-duration: 2s; }
         }
     </style>
 </head>
-
-<body
-    class="bg-surface dark:bg-surface text-on-surface selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
-    <main class="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden">
-        <!-- Ambient Atmospheric Background -->
-        <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <div class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]"></div>
-            <div
-                class="absolute -bottom-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-secondary-container/10 blur-[100px]">
-            </div>
-        </div>
-        <!-- Central Branding Container -->
-        <div class="relative z-10 flex flex-col items-center gap-stack-lg animate-logo">
-            <!-- FlujoCaja Logo Cluster -->
-            <div class="flex items-center gap-base">
-                <div
-                    class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shadow-[0px_0px_20px_rgba(78,222,163,0.3)]">
-                    <i class="fa-solid fa-building-columns text-on-primary text-[28px]" aria-hidden="true"></i>
-                </div>
-                <h1 class="font-headline-xl text-headline-xl text-primary tracking-tight">
-                    FlujoCaja
-                </h1>
-            </div>
-            <!-- Loading Indicator -->
-            <div class="flex flex-col items-center gap-stack-sm w-48">
-                <!-- Track -->
-                <div class="h-[2px] w-full bg-navy-border overflow-hidden rounded-full relative">
-                    <!-- Progress Element -->
-                    <div
-                        class="loading-bar-inner absolute top-0 left-0 h-full w-1/2 bg-emerald-glow shadow-[0px_0px_8px_rgba(52,211,153,0.6)]">
-                    </div>
-                </div>
-                <!-- Status Text -->
-                <span
-                    class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest opacity-60">
-                    Securing Connection
-                </span>
-            </div>
-        </div>
-        <!-- Subtle Footer Branding (Optional/Contextual) -->
-        <div class="absolute bottom-12 flex flex-col items-center opacity-40">
-            <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-shield-halved text-[16px]" aria-hidden="true"></i>
-                <span class="font-body-sm text-body-sm">Enterprise Grade Encryption</span>
-            </div>
-        </div>
+<body>
+    <main>
+        <span class="spinner" aria-hidden="true"></span>
+        <span role="status" aria-live="polite">Comprobando sesión…</span>
     </main>
-    <!-- Micro-interaction Script -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const statusText = document.querySelector('.text-label-caps');
-            const messages = [
-                "Securing Connection",
-                "Loading Portfolio",
-                "Syncing Accounts",
-                "Optimizing View"
-            ];
-            let index = 0;
-
-            // Simple text rotation for the loading state
-            setInterval(() => {
-                index = (index + 1) % messages.length;
-                statusText.style.opacity = '0';
-                setTimeout(() => {
-                    statusText.textContent = messages[index];
-                    statusText.style.opacity = '0.6';
-                }, 400);
-            }, 3000);
-        });
-    </script>
+    <script src="js/formato.js"></script>
+    <script src="js/funciones.js"></script>
+    <script src="js/index.js"></script>
 </body>
-
 </html>
-<script src="js/formato.js"></script>
-<script src="js/funciones.js"></script>
-
-<script src="js/index.js"></script>

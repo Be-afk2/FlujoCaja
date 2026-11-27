@@ -12,7 +12,6 @@ const API_ENDPOINTS = {
 
 // ==================== INICIALIZACIÓN ====================
 document.addEventListener("DOMContentLoaded", async () => {
-    mostrarInfoDebug()
     try {
         const sesionValida = await validarYRedireccionarSesion();
         if (!sesionValida) {
@@ -89,15 +88,3 @@ async function verificarTokenLife() {
 function redirigir(url) {
     window.location.href = url;
 }
-
-/**
- * Muestra información de depuración sobre la sesión.
- */
-function mostrarInfoDebug() {
-    console.group("📊 Información de Sesión");
-    console.log("Token:", obtenerToken() || "No disponible");
-    console.log("Sesión recordada:", localStorage.getItem("remember_session"));
-    console.log("Memoria:", performance.memory || "No disponible");
-    console.groupEnd();
-}
-

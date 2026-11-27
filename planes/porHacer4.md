@@ -295,18 +295,18 @@ Alcance funcional:
 
 ### 12.6 Rutas relativas y CORS
 
-- [ ] Cambiar `CONFIG.baseUrl` a rutas relativas (la UI se sirve desde el mismo
+- [x] Cambiar `CONFIG.baseUrl` a rutas relativas (la UI se sirve desde el mismo
       origen que la API).
-- [ ] Restringir CORS en `api/mainApi.py` a
+- [x] Restringir CORS en `api/mainApi.py` a
       `["http://127.0.0.1:8000", "http://localhost:8000"]` (o quitarlo si no se
       usa).
-- [ ] Verificar login, backup/restaurar y descargas con rutas relativas.
+- [x] Verificar login, backup/restaurar y descargas con rutas relativas.
 
 ### 12.7 Splash
 
-- [ ] Reducir `web/index.html` a un redirect mínimo (sin Tailwind ni fuentes),
+- [x] Reducir `web/index.html` a un redirect mínimo (sin Tailwind ni fuentes),
       o resolver el redirect en el servidor.
-- [ ] Mantener la validación de sesión actual (`remember_session` + token).
+- [x] Mantener la validación de sesión actual (`remember_session` + token).
 
 ### 12.8 Tests y documentación
 
@@ -451,7 +451,8 @@ Alcance funcional:
 - [ ] Fase 12.5: `base.css` y helpers JS compartidos.
 - [x] Fase 12.4: fuentes e iconos.
 - [x] Fase 12.3: Tailwind precompilado con el CLI standalone.
-- [ ] Fase 12.6-12.7: rutas relativas, CORS y splash.
+- [x] Fase 12.6: rutas relativas y CORS.
+- [x] Fase 12.7: splash mínimo.
 - [ ] Fase 12.8: verificación visual en WebEngine.
 - [ ] Fase 13.1: seguridad.
 - [ ] Fase 13.2: export CSV por streaming.
