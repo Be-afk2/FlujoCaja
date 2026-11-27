@@ -1,5 +1,7 @@
 import os
+import sqlite3
 import tempfile
+from contextlib import closing
 
 os.environ["APPDATA"] = tempfile.mkdtemp(prefix="flujocaja_test_")
 
@@ -11,21 +13,46 @@ from api.mainApi import app
 from bd.crud.sesion import invalidar_cache_auth
 from bd.database import engine
 from bd.seeds import seed_db
-from config import DATA_DIR
+from config import DATA_DIR, DATABASE_PATH
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 
-@pytest.fixture(autouse=True)
-def reset_db():
+def _cerrar_sqlite():
+    engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def db_template(tmp_path_factory):
+    """Crea una BD semilla una vez; cada test recibe una copia limpia."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    # El cache de auth vive en memoria y sobrevive al drop de las tablas.
-    invalidar_cache_auth()
-    SQLModel.metadata.drop_all(engine)
+    _cerrar_sqlite()
     SQLModel.metadata.create_all(engine)
     seed_db()
+    _cerrar_sqlite()
+
+    template_path = tmp_path_factory.mktemp("flujocaja-db") / "database-template.db"
+    with closing(sqlite3.connect(str(DATABASE_PATH))) as origen:
+        with closing(sqlite3.connect(str(template_path))) as destino:
+            origen.backup(destino)
+
+    yield template_path
+
+    _cerrar_sqlite()
+    template_path.unlink(missing_ok=True)
+
+
+@pytest.fixture(autouse=True)
+def reset_db(db_template):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # El cache de auth vive en memoria y sobrevive a la copia de la BD.
+    invalidar_cache_auth()
+    _cerrar_sqlite()
+    with closing(sqlite3.connect(str(db_template))) as origen:
+        with closing(sqlite3.connect(str(DATABASE_PATH))) as destino:
+            origen.backup(destino)
     yield
-    SQLModel.metadata.drop_all(engine)
+    _cerrar_sqlite()
     invalidar_cache_auth()
 
 

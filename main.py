@@ -221,6 +221,8 @@ def modo_completo() -> None:
 # ==================== FUNCIÓN PRINCIPAL ====================
 def main():
     """Punto de entrada de la aplicación."""
+    global API_PORT, DEBUG_MODE
+
     parser = argparse.ArgumentParser(
         description='FlujoCaja - Gestor de Flujo de Caja',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -229,6 +231,7 @@ Ejemplos de uso:
   python main.py               # Inicia API, BD y Web
   python main.py --api         # Inicia solo la API
   python main.py --api --debug # Inicia API en modo debug
+  python main.py --api --port 8010 # Inicia la API en otro puerto local
   python main.py --bd          # Inicia solo la BD
   python main.py --web         # Inicia solo la Web
         """
@@ -237,12 +240,13 @@ Ejemplos de uso:
     parser.add_argument('--bd', action='store_true', help='Iniciar solo la base de datos')
     parser.add_argument('--web', action='store_true', help='Iniciar solo la interfaz web')
     parser.add_argument('--debug', action='store_true', help='Activar modo debug (logs detallados)')
+    parser.add_argument('--port', type=int, default=API_PORT, help='Puerto local de la API (por defecto: 8000)')
 
     args = parser.parse_args()
 
     # Configurar modo debug global
-    global DEBUG_MODE
     DEBUG_MODE = args.debug
+    API_PORT = args.port
 
     if DEBUG_MODE:
         os.environ[DEBUG_ENV_VAR] = "1"

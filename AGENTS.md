@@ -13,11 +13,12 @@ pip install -r requirements.txt
 pip install -r requirements-dev.txt     # dev only (pytest, httpx, ruff)
 python main.py                  # full app (BD + API + web)
 python main.py --api            # API only
+python main.py --api --port 8010 # API on another local port
 python main.py --api --debug    # API with debug logging
 python main.py --bd             # DB init only
 python main.py --web            # web shell only
 python scripts/build_tailwind.py # rebuild web/css/tailwind.css (standalone CLI)
-python -m pytest tests -v       # run tests (or .\run_tests.ps1)
+python -m pytest tests -q --durations=10 # run tests and report slowest cases
 python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 ```
 
@@ -66,7 +67,7 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - API: `/entidades` (listar con saldos por moneda, detalle, CRUD; DELETE bloqueado si tiene deudas) y `/deudas` (CRUD, `POST/PUT/DELETE /deudas/{id}/pagos`, filtros `entidad_id`/`direccion`/`estado`).
 - `PagoDeudaResponse.moneda_distinta` se calcula comparando la moneda de la cuenta con la de la deuda (sin conversión); el detalle de entidad no lo incluye, el frontend lo deduce con `cuentas`.
 - Editar deuda con abonos: solo permite `descripcion`/`vencimiento`; `monto_original`/`moneda_id`/`direccion` quedan bloqueados.
-- Frontend: `web/pages/deudas.html` + `web/js/deudas.js` + `web/css/deudas.css`; dos paneles, filtros por moneda/tipo/dirección/estado, modales de entidad/deuda/pago y confirmaciones de borrado.
+- Frontend: `web/pages/deudas.html` + módulos en `web/js/deudas/` (`estado`, `entidades`, `renderDeudas`, `modales`, `pagos`, `pagina`); dos paneles, filtros por moneda/tipo/dirección/estado, modales de entidad/deuda/pago y confirmaciones de borrado.
 - Sidebar: ítem "Deudas" en `web/components/sidemenu.html`; helpers `cargarSelectorMonedas()`/`escaparHtml()` y `cargarSelectorCuentas()` con `data-moneda` en `funciones.js`.
 - Fechas de escritura en `dd-mm-YYYY` (`fechaParaAPI`); respuestas de la API en ISO.
 
@@ -80,7 +81,7 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - Entidades: `GET /entidades/{id}` incluye `deudas_mensuales` con detalle y pagos; los saldos las suman como `en_contra` (recurrente: solo cuotas ya aparecidas; plan: todas las impagas); `deudas_pendientes` y `proximo_vencimiento` también las consideran; DELETE de entidad bloqueado si tiene plantillas mensuales.
 - API `/deudas-mensuales` (protegida): CRUD de plantillas, `GET /proximas?dias=7&moneda_id=`, `GET /resumen?moneda_id=`, `POST /{id}/cancelar`, `POST /pagar-lote`, `POST /cuotas/{cuota_id}/pagar`, `PUT|DELETE /cuotas/{cuota_id}/pagos/{pago_id}`. DTOs en `api/routers/dtos/deudaMensualDto.py`; fechas de entrada `dd-mm-YYYY`, respuestas ISO.
 - Migración `alembic/versions/20261114_0004_deudas_mensuales.py` (`down_revision=0003`): crea `deudamensual`, `cuotamensual`, `pagocuotamensual`, índices y FKs; agregadas a `APP_TABLES`. Sin `ondelete`; el CRUD elimina en orden. `bd/migrations.py` lleva la base a `head` al iniciar (BD local actual en 0005).
-- Frontend: `web/pages/deudasMensuales.html` + `web/js/deudasMensuales.js` + `web/css/deudasMensuales.css`; sidebar con badge de vencidas; `deudas.js` muestra resumen y sección mensual por entidad; `panelControl.js` muestra pagos de los próximos 7 días con modal de pago rápido.
+- Frontend: `web/pages/deudasMensuales.html` + módulos en `web/js/deudasMensuales/` (`estado`, `render`, `catalogos`, `modales`, `pagos`, `acciones`, `pagina`); sidebar con badge de vencidas; `web/js/deudas/` muestra resumen y sección mensual por entidad; `panelControl.js` muestra pagos de los próximos 7 días con modal de pago rápido.
 - Tests: `tests/test_deudas_mensuales.py` cubre recurrente, estados de pago, movimiento/saldo/resumen, plan y centavos, lote, cancelar/editar/eliminar, entidad, aislamiento y orden de `/proximas`; fixtures `crear_deuda_mensual`/`obtener_tipo_deudas` en `tests/conftest.py`.
 
 ## Key refactors (Fase 11 — Rendimiento)
@@ -162,8 +163,8 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `bd/crud/sesion.py` cachea `token → User` en memoria con `TTL_CACHE_AUTH = 5.0` s y lock (`threading.Lock`). Un request autenticado pasa de 2 SELECT a 0 dentro del TTL.
 - `invalidar_cache_auth(token=None)` limpia todo el cache o una entrada; se llama en `guardar_sesion_bd` (login), `actualizar_token_bd`, `eliminar_sesion_bd` (logout) y en `PUT /auth/me` + `PUT /auth/me/password`.
 - El cache es por proceso: asume un solo worker de Uvicorn (la sesión también es única en la base). Un token firmado HMAC se descartó porque el logout sigue necesitando la base y agrega manejo de secreto.
-- `tests/conftest.py` limpia el cache en `reset_db` (antes y después de cada test) para que un token viejo no sobreviva al `drop_all`.
-- Exportación: `GET /movimientos/exportar` genera el CSV completo en el servidor (`StreamingResponse` + `yield_per(1000)`); `GET /movimientos` tiene tope duro `cantidad <= 1000` (`MAX_MOVIMIENTOS_POR_PAGINA`).
+- `tests/conftest.py` limpia el cache de auth al aislar cada test; la base se restaura desde una plantilla SQLite sembrada una sola vez.
+- Exportación: `GET /movimientos/export` genera el CSV completo en el servidor (`StreamingResponse` + `yield_per(1000)`); `/movimientos/exportar` es alias de compatibilidad. `GET /movimientos` tiene tope duro `cantidad <= 1000` (`MAX_MOVIMIENTOS_POR_PAGINA`).
 
 ## Notable quirks
 
@@ -182,11 +183,12 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 
 ## Tests (Fase 6)
 
-- `pytest` + `httpx` + `ruff` in `requirements-dev.txt`; config in `pyproject.toml`.
-- `tests/conftest.py` sets `os.environ["APPDATA"]` to a temp dir **before** importing app modules, so the global `engine` binds to a temp SQLite; an autouse `reset_db` fixture drops/recreates schema + seeds per test.
+- `pytest` + `httpx` + `ruff` in `requirements-dev.txt`; install into the active venv with `pip install -r requirements-dev.txt`; config in `pyproject.toml`.
+- `tests/conftest.py` sets `os.environ["APPDATA"]` to a temp dir **before** importing app modules, so the global `engine` binds to a temp SQLite; it seeds a session-scoped template once and restores each test with SQLite `backup()`.
 - API tests (`test_auth`, `test_cuentas`, `test_movimientos`, `test_aislamiento`, `test_entidades`, `test_deudas`, `test_deudas_mensuales`, `test_reportes`) use `TestClient`; unit tests (`test_movimiento_unit`) call `bd/crud/*` directly (saldo + `ResumenMensual`).
 - `tests/conftest.py` incluye fixtures `crear_entidad`, `crear_deuda`, `crear_pago`, `obtener_moneda`, `crear_deuda_mensual` y `obtener_tipo_deudas`.
-- Estado actual: 94 tests pasan, incluidos 13 de deudas mensuales, 3 del cache de autenticación y 2 de exportación/tope de movimientos.
+- Estado medido el 2026-11-27: 95 tests pasan en 48.22 s con `python -m pytest tests -q --durations=10`; el smoke del proceso API toma ~7.35 s. Antes del template, 94 tests tardaron 41.57 s; descontando el smoke nuevo, la suite existente quedó en ~40.87 s.
+- `tests/test_smoke.py` lanza `main.py --api --port <libre>` en un proceso separado, con `APPDATA` temporal, y comprueba `/health`, el 401 sin token y el 200 autenticado de `/health/token`.
 - Se ejecutó además un E2E del flujo de deudas mensuales vía `TestClient` sobre BD temporal; la prueba visual en PyQt6 WebEngine sigue pendiente.
 - Dates sent to the API use `dd-mm-YYYY` (parsed by `DateFromString`).
 - Lint is scoped to `tests/` + `api/mainApi.py` (ruff `select = ["E", "F", "I"]`).

@@ -22,7 +22,7 @@ Datos relevados antes de empezar, para comparar después de cada fase:
 - `movimiento` no tiene índices salvo `es_deuda`; las consultas calientes
   filtran por `user_id` + `fecha` / `cuenta_id` / `tipo_id`.
 - Los endpoints de lectura de deudas mensuales hacen `commit()` (auto-sync).
-- `requirements-dev.txt` no estaba instalado en el venv: `pytest` no corría.
+- `requirements-dev.txt` se instala en `venv`; la suite y el smoke test de API quedaron verificados en 13.4.
 - Grafo MCP reindexado: 1483 nodos / 6143 aristas (referencia, no métrica de la app).
 
 ---
@@ -374,22 +374,25 @@ Alcance funcional:
 
 ### 13.3 Modularización del frontend de deudas
 
-- [ ] Separar `web/js/deudas.js` (63 KB) en módulos por responsabilidad:
+- [x] Separar `web/js/deudas.js` (63 KB) en módulos por responsabilidad:
       estado, render de entidades, render de deudas, pagos, modales.
-- [ ] Separar `web/js/deudasMensuales.js` (61 KB) con el mismo criterio.
-- [ ] Reutilizar los helpers compartidos de la Fase 12.5.
-- [ ] Mantener nombres de funciones públicas que usan los `onclick` existentes.
+- [x] Separar `web/js/deudasMensuales.js` (61 KB) con el mismo criterio.
+- [x] Reutilizar los helpers compartidos de la Fase 12.5.
+- [x] Mantener nombres de funciones públicas y los enlaces de eventos existentes.
 
 ### 13.4 Suite de tests
 
-- [ ] Documentar/instalar `requirements-dev.txt` en el venv (hoy `pytest` no
-      está instalado).
-- [ ] Medir la suite con `python -m pytest tests -q --durations=10`.
-- [ ] Acelerar `reset_db`: base plantilla sembrada + copia por test, o
+- [x] Documentar/instalar `requirements-dev.txt` en el venv.
+- [x] Medir la suite con `python -m pytest tests -q --durations=10`.
+- [x] Acelerar `reset_db`: base plantilla sembrada + copia por test, o
       transacción con rollback, en lugar de `drop_all` + `create_all` + seed
       por test.
-- [ ] Agregar un test de humo que arranque la app en modo `--api` y consulte
+- [x] Agregar un test de humo que arranque la app en modo `--api` y consulte
       `/health` y `/health/token`.
+
+Resultado medido el 2026-11-27: **95 tests pasan en 48.22 s**; el smoke del
+proceso API toma ~7.35 s. La suite original (94 tests) tardó 41.57 s antes de
+la plantilla; descontando el smoke nuevo, los mismos tests tardaron ~40.87 s.
 
 ### 13.5 Lint y calidad
 
@@ -410,8 +413,8 @@ Alcance funcional:
 - [ ] `api/routers/movimientos.py`
 - [ ] `api/routers/datos.py`
 - [ ] `web/js/panelControl.js`
-- [ ] `web/js/deudas.js`
-- [ ] `web/js/deudasMensuales.js`
+- [x] `web/js/deudas/` (módulos de deuda y entidades)
+- [x] `web/js/deudasMensuales/` (módulos de deudas mensuales)
 - [ ] `tests/conftest.py`
 - [ ] `tests/test_reportes.py`
 - [ ] `pyproject.toml`

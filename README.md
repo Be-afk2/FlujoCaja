@@ -57,7 +57,9 @@ FlujoCaja/
 │   ├── index.html              # Página de inicio (validación de sesión)
 │   ├── pages/                  # login, CrearCuenta, panelControl, cuentas, transacciones, categoria, ajustes
 │   ├── components/             # Componentes HTML reutilizables (sidemenu)
-│   └── js/                     # funciones, notificaciones, loadmenu, login, index, panelControl, cuentas, transacciones, categorias, ajustes, validacion
+│   └── js/                     # JavaScript compartido y scripts por página
+│       ├── deudas/             # estado, entidades, render deudas, modales, pagos y ciclo de página
+│       └── deudasMensuales/    # estado, render, catálogos, modales, pagos, acciones y ciclo de página
 ├── alembic/                    # Migraciones de esquema
 ├── menus/                      # CLI heredada
 ├── widget/                     # Utilidades visuales CLI heredadas
@@ -113,6 +115,7 @@ pip install -r requirements-dev.txt   # solo para desarrollo (pytest, httpx, ruf
 python main.py               # App completa (BD + API + ventana)
 python main.py --api         # Solo API
 python main.py --api --debug # API con logging detallado + hot-reload
+python main.py --api --port 8010 # API en otro puerto local (127.0.0.1)
 python main.py --bd          # Solo inicializar BD
 python main.py --web         # Solo ventana web
 python app.py                # CLI heredada
@@ -122,8 +125,13 @@ Una vez iniciada la API, abre `http://127.0.0.1:8000/` en tu navegador para ver 
 
 ## Desarrollo y tests
 
+La suite usa una plantilla SQLite semillada una vez en `%APPDATA%` temporal y
+la restaura con `sqlite3.backup()` por test. Incluye un smoke test que inicia
+`main.py --api` en loopback y consulta `/health` y `/health/token`. Instala las
+dependencias con `pip install -r requirements-dev.txt` dentro del venv.
+
 ```bash
-python -m pytest tests -v          # ejecutar la suite de tests (o .\run_tests.ps1)
+python -m pytest tests -q --durations=10 # suite + tiempos por test (o .\run_tests.ps1)
 python -m ruff check tests api/mainApi.py   # lint (o .\run_lint.ps1)
 ```
 
