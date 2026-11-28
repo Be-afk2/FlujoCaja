@@ -132,7 +132,7 @@ dependencias con `pip install -r requirements-dev.txt` dentro del venv.
 
 ```bash
 python -m pytest tests -q --durations=10 # suite + tiempos por test (o .\run_tests.ps1)
-python -m ruff check tests api/mainApi.py   # lint (o .\run_lint.ps1)
+python -m ruff check api bd web tests # lint Python (o .\run_lint.ps1)
 ```
 
 La suite usa una base SQLite temporal aislada (override de `%APPDATA%` en `tests/conftest.py`) y cubre: autenticación, cuentas, movimientos, saldos, resúmenes, importación CSV, backup/restauración y aislamiento entre usuarios.

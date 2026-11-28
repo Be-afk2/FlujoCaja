@@ -1,13 +1,12 @@
-from sqlmodel import SQLModel, Field, Relationship
-from typing import List, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 
-
+from sqlmodel import Field, Relationship, SQLModel
 
 if TYPE_CHECKING:
-    from bd.models.user import User
     from bd.models.moneda import Moneda
-    from bd.models.tipoCuenta import TipoCuenta
     from bd.models.movimiento import Movimiento
+    from bd.models.tipoCuenta import TipoCuenta
+    from bd.models.user import User
 
 
 

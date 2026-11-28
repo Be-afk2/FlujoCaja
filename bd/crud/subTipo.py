@@ -1,7 +1,9 @@
 import logging
+
 from sqlmodel import Session, select
+
 from bd.database import engine
-from bd.models import Subtipo, Movimiento
+from bd.models import Movimiento, Subtipo
 
 logger = logging.getLogger(__name__)
 

@@ -1,2 +1,2 @@
 $ErrorActionPreference = "Stop"
-venv\Scripts\python.exe -m ruff check tests api/mainApi.py
+venv\Scripts\python.exe -m ruff check api bd web tests

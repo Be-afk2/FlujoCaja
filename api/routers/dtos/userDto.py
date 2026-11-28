@@ -1,6 +1,8 @@
 import uuid
+
 from pydantic import BaseModel, Field
 from sqlmodel import SQLModel
+
 
 class UserDTO(BaseModel):
     name: str

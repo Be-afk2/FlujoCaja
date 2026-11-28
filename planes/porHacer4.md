@@ -396,10 +396,15 @@ la plantilla; descontando el smoke nuevo, los mismos tests tardaron ~40.87 s.
 
 ### 13.5 Lint y calidad
 
-- [ ] Ampliar `ruff` a `api/`, `bd/` y `web/` (JS no aplica) de forma
+- [x] Ampliar `ruff` a `api/`, `bd/` y `web/` (JS no aplica) de forma
       incremental.
-- [ ] Corregir imports y líneas largas en los módulos incluidos.
-- [ ] Ejecutar `run_lint.ps1` y `run_tests.ps1` como verificación final.
+- [x] Corregir imports y líneas largas en los módulos incluidos.
+- [x] Ejecutar `run_lint.ps1` y `run_tests.ps1` como verificación final.
+
+Resultado: Ruff cubre `api/`, `bd/`, Python en `web/` y `tests/`, con reglas
+`E`, `E501` (120 columnas), `F` e `I`. Se corrigieron 27 incidencias de imports;
+no había líneas por sobre el límite. `run_lint.ps1`: limpio; `run_tests.ps1`:
+95 tests pasan en 47.90 s.
 
 ### 13.6 Documentación
 

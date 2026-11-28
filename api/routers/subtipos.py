@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, HTTPException, Query
+
 from api.routers.dtos.tipos import SubTipoCreate, SubtipoResponse, SubtipoUpdate, TipoDetailResponse
-from bd.crud.subTipo import crear_subTipo_bd, update_subtipo_bd, delete_subtipo_bd
+from bd.crud.subTipo import crear_subTipo_bd, delete_subtipo_bd, update_subtipo_bd
 from bd.crud.tipo import get_sub_tipos
 
 router = APIRouter(prefix="/subtipos", tags=["Subtipos"])

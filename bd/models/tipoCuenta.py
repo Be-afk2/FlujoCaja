@@ -1,7 +1,9 @@
-from sqlmodel import SQLModel,Field, Relationship
-from typing import List, Optional, TYPE_CHECKING
+from typing import List, Optional
+
+from sqlmodel import Field, Relationship, SQLModel
 
 from bd.models.cuentas import Cuenta
+
 
 class TipoCuenta(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)

@@ -1,10 +1,10 @@
-import uuid
-from sqlmodel import Session, select
-from bd.database import engine
-from bd.models.tipo import Tipo
-from bd.models import Movimiento, Subtipo
-from sqlmodel import select
 from sqlalchemy.orm import selectinload
+from sqlmodel import Session, select
+
+from bd.database import engine
+from bd.models import Movimiento, Subtipo
+from bd.models.tipo import Tipo
+
 
 def get_tipos_bd(page: int = 1, page_size: int = 10):
     offset = (page - 1) * page_size

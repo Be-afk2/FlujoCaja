@@ -1,9 +1,10 @@
 import logging
 import shutil
+
 from bd.bootstrap import bootstrap_db
 from bd.logging import get_console
 from bd.migrations import existing_tables
-from config import DATABASE_PATH, DATA_DIR, EXE_DIR
+from config import DATA_DIR, DATABASE_PATH, EXE_DIR
 
 console = get_console()
 logger = logging.getLogger(__name__)

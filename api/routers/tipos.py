@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
 from typing import List
 
-from bd.crud.tipo import get_tipos_bd, crear_tipo_bd, update_tipo_bd, delete_tipo_bd
+from fastapi import APIRouter, Depends, HTTPException
+
+from bd.crud.tipo import crear_tipo_bd, delete_tipo_bd, get_tipos_bd, update_tipo_bd
 
 from .dtos.paguinador import PaguinadorDto
 from .dtos.tipos import TipoCreateDto, TipoListResponse, TipoUpdate
-
 
 router = APIRouter(prefix="/tipos", tags=["Tipos"])
 

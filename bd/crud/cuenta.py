@@ -1,9 +1,11 @@
 from typing import Optional
-from sqlmodel import Session, select
-from bd.database import engine
-from bd.crud.sesion import obtener_sesion
+
 from sqlalchemy.orm import selectinload
+from sqlmodel import Session, select
+
+from bd.database import engine
 from bd.models import Cuenta, TipoCuenta, User
+
 
 def get_cuentas(user: User):
     with Session(engine) as session:

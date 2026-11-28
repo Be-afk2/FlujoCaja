@@ -1,10 +1,12 @@
+from typing import Optional
+from uuid import UUID
+
+from passlib.hash import bcrypt
 from sqlmodel import Session, select
+
 from bd.database import engine
 from bd.models.user import User
-from passlib.hash import bcrypt
-from typing import Optional, Tuple
-from uuid import UUID
-import logging
+
 
 def crear_usuario(name: str, apellido: str, passw: str) -> User:
     with Session(engine) as session:

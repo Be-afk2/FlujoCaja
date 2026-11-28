@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends
 from typing import List
-from bd.models.user import User
+
+from fastapi import APIRouter, Depends
+
 from api.dependencies import validate_token
-from api.routers.dtos.cuentaDto import CuentaDTO, SubCuentaDTO, CuentaResponse, TipoCuentaResponse
-from bd.crud.cuenta import get_cuentas, crear_cuenta, get_tipos_cuenta, create_tipo_cuenta
+from api.routers.dtos.cuentaDto import CuentaDTO, CuentaResponse, SubCuentaDTO, TipoCuentaResponse
+from bd.crud.cuenta import crear_cuenta, create_tipo_cuenta, get_cuentas, get_tipos_cuenta
+from bd.models.user import User
 
 router = APIRouter(prefix="/cuentas", tags=["Cuentas"])
 

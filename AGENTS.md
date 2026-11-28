@@ -19,7 +19,7 @@ python main.py --bd             # DB init only
 python main.py --web            # web shell only
 python scripts/build_tailwind.py # rebuild web/css/tailwind.css (standalone CLI)
 python -m pytest tests -q --durations=10 # run tests and report slowest cases
-python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
+python -m ruff check api bd web tests # Python lint (or .\run_lint.ps1)
 ```
 
 ## Architecture
@@ -187,11 +187,11 @@ python -m ruff check tests api/mainApi.py   # lint scoped (or .\run_lint.ps1)
 - `tests/conftest.py` sets `os.environ["APPDATA"]` to a temp dir **before** importing app modules, so the global `engine` binds to a temp SQLite; it seeds a session-scoped template once and restores each test with SQLite `backup()`.
 - API tests (`test_auth`, `test_cuentas`, `test_movimientos`, `test_aislamiento`, `test_entidades`, `test_deudas`, `test_deudas_mensuales`, `test_reportes`) use `TestClient`; unit tests (`test_movimiento_unit`) call `bd/crud/*` directly (saldo + `ResumenMensual`).
 - `tests/conftest.py` incluye fixtures `crear_entidad`, `crear_deuda`, `crear_pago`, `obtener_moneda`, `crear_deuda_mensual` y `obtener_tipo_deudas`.
-- Estado medido el 2026-11-27: 95 tests pasan en 48.22 s con `python -m pytest tests -q --durations=10`; el smoke del proceso API toma ~7.35 s. Antes del template, 94 tests tardaron 41.57 s; descontando el smoke nuevo, la suite existente quedó en ~40.87 s.
+- Estado medido el 2026-11-27: 95 tests pasan; la corrida con `--durations=10` tardó 48.22 s y la verificación final con `run_tests.ps1` tardó 47.90 s. El smoke del proceso API toma ~7.35 s. Antes del template, 94 tests tardaron 41.57 s; descontando el smoke nuevo, la suite existente quedó en ~40.87 s.
 - `tests/test_smoke.py` lanza `main.py --api --port <libre>` en un proceso separado, con `APPDATA` temporal, y comprueba `/health`, el 401 sin token y el 200 autenticado de `/health/token`.
 - Se ejecutó además un E2E del flujo de deudas mensuales vía `TestClient` sobre BD temporal; la prueba visual en PyQt6 WebEngine sigue pendiente.
 - Dates sent to the API use `dd-mm-YYYY` (parsed by `DateFromString`).
-- Lint is scoped to `tests/` + `api/mainApi.py` (ruff `select = ["E", "F", "I"]`).
+- Lint covers Python in `api/`, `bd/`, `web/` and `tests/`; JS is not checked by Ruff. Rules: `E`, `E501` (120 columns), `F`, `I`.
 
 ## Key refactors (Fase 7 — Reportes y análisis)
 
