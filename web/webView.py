@@ -48,8 +48,9 @@ def main():
     # ❌ Desactivar click derecho
     view.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
 
-    # 🪟 Icono de la ventana (si el .ico está disponible)
-    icon_path = RESOURCE_DIR / "assets" / "icon.ico"
+    # 🪟 Usa el formato de icono compatible con cada plataforma.
+    icon_name = "icon.ico" if sys.platform == "win32" else "icon.png"
+    icon_path = RESOURCE_DIR / "assets" / icon_name
     if icon_path.exists():
         view.setWindowIcon(QIcon(str(icon_path)))
 

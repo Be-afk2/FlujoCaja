@@ -1,6 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Especificación de PyInstaller para FlujoCaja (one-dir).
-# Build: .\build.ps1  (o: python -m PyInstaller FlujoCaja.spec)
+# Build Windows: .\build.ps1
+# Build Linux: ./build_linux.sh
+
+import sys
 
 from PyInstaller.utils.hooks import collect_submodules
 
@@ -61,7 +64,7 @@ exe = EXE(
     upx=True,
     console=False,
     disable_windowed_traceback=False,
-    icon=["assets/icon.ico"],
+    icon=["assets/icon.ico" if sys.platform == "win32" else "assets/icon.png"],
 )
 
 coll = COLLECT(

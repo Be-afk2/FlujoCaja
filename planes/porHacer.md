@@ -17,23 +17,28 @@ La arquitectura objetivo es:
 
 ## Estado actual
 
-El proyecto ya cuenta con:
+Estado actualizado al 2026-11-28. El proyecto ya cuenta con:
 
 - API REST local con autenticacion por token, DTOs y manejo de errores.
 - Modelos SQLModel para usuarios, cuentas, monedas, tipos, subtipos,
   movimientos, entidades, deudas y deudas mensuales.
-- Base de datos SQLite con migraciones Alembic (head `0004`).
+- Base de datos SQLite con migraciones Alembic (head `0006`).
 - Interfaz web conectada al API: inicio, cuentas, movimientos, deudas,
   deudas mensuales, reportes y ajustes.
 - Arranque integrado desde `main.py` y empaquetado con PyInstaller.
-- Suite de tests con pytest (86 tests) y lint con ruff.
+- Suite de tests con pytest (95 tests) y lint con ruff.
+- Fases 11 y 12 cerradas; Fase 13 avanzada hasta 13.6. El detalle de rendimiento,
+  cachés, SQLite, exportaciones y resultados de calidad está en `AGENTS.md`.
+- Build de distribución generado para probar la aplicación empaquetada.
 
 Pendientes principales:
 
 - Prueba manual visual en PyQt6 WebEngine de deudas mensuales.
 - Completar la Fase 7.5 de inteligencia financiera (`PorHacerv2.md`).
 - Toggle "Incluir deudas en totales" y badges de deuda en dashboard/transacciones.
-- Recompilar el `.exe` cuando cierre la Fase 10.
+- Cerrar los pendientes que siguen abiertos en las Fases 1, 3, 9 y 10.
+- Completar la Fase 13; falta definir expiración máxima de tokens (13.1) y
+  revisar el inventario de archivos principales (13.7).
 
 ---
 
@@ -290,13 +295,21 @@ cuotas automaticamente, pagarlas desde una cuenta y conservar el historial.
 
 ---
 
+## Estado de fases recientes
+
+- [x] Fase 11 — Rendimiento de datos y API.
+- [x] Fase 12 — Frontend y assets (incluida la verificación visual reportada).
+- [ ] Fase 13 — Deuda técnica; 13.1 conserva pendiente definir el TTL máximo
+      de tokens y 13.7 conserva archivos principales por revisar.
+
 ## Prioridad inmediata
 
-1. Ejecutar la prueba manual visual en PyQt6 WebEngine de deudas mensuales.
+1. Definir la política de expiración/renovación de tokens (Fase 3 y 13.1).
 2. Implementar el toggle de deudas en totales y badges pendientes de Fase 9.
-3. Avanzar con la Fase 7.5 de inteligencia financiera (`PorHacerv2.md`).
-4. Recompilar el `.exe` tras el cierre de Fase 10.
-5. Mantener la suite de tests y el lint en verde.
+3. Completar la prueba manual visual de deudas y deudas mensuales en PyQt6 WebEngine.
+4. Avanzar con la Fase 7.5 de inteligencia financiera (`PorHacerv2.md`).
+5. Revisar los archivos principales pendientes de la Fase 13.7 y mantener
+   suite y lint en verde.
 
 ---
 

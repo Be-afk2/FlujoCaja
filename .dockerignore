@@ -1,0 +1,13 @@
+.git
+venv
+.venv
+.venv-linux
+build
+dist
+__pycache__
+.pytest_cache
+.ruff_cache
+tools
+*.db
+*.sqlite
+*.sqlite3

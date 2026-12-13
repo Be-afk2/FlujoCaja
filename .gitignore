@@ -1,6 +1,7 @@
 # Entornos virtuales
 /venv
 /.venv
+.venv-linux/
 venv/
 .venv/
 

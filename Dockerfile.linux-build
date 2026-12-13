@@ -1,0 +1,13 @@
+# PyInstaller builds for the OS it runs on. Ubuntu 22.04 gives a reproducible
+# Linux build environment without requiring Linux on the host machine.
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-venv python3-pip libpython3.10 ca-certificates binutils \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/docker_build_linux.sh /usr/local/bin/docker_build_linux
+RUN chmod +x /usr/local/bin/docker_build_linux
+
+ENTRYPOINT ["/usr/local/bin/docker_build_linux"]

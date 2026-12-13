@@ -22,8 +22,14 @@ EXE_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else PROJECT_ROOT
 
 # Nombre del archivo SQLite
 DATABASE_FILENAME = "database.db"
-# Ruta al directorio de datos de la aplicación (%APPDATA% en Windows, data/ como fallback)
-DATA_DIR = Path(os.environ.get("APPDATA", PROJECT_ROOT / "data")) / APP_NAME
+# Ruta persistente para la base de datos y el perfil de Qt WebEngine.
+if os.environ.get("APPDATA"):
+    _data_root = Path(os.environ["APPDATA"])
+elif sys.platform == "linux":
+    _data_root = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+else:
+    _data_root = PROJECT_ROOT / "data"
+DATA_DIR = _data_root / APP_NAME
 # Ruta completa al archivo de base de datos
 DATABASE_PATH = DATA_DIR / DATABASE_FILENAME
 # URL de conexión SQLAlchemy/SQLModel — usado en bd/database.py (crear engine),

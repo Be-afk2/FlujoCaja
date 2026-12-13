@@ -408,9 +408,15 @@ no había líneas por sobre el límite. `run_lint.ps1`: limpio; `run_tests.ps1`:
 
 ### 13.6 Documentación
 
-- [ ] Actualizar `AGENTS.md` con: comandos de export, cache, PRAGMAs,
+- [x] Actualizar `AGENTS.md` con: comandos de export, cache, PRAGMAs,
       estrategia de sync y estado de la suite.
-- [ ] Actualizar `porHacer.md` marcando las fases completadas.
+- [x] Actualizar `porHacer.md` marcando las fases completadas.
+
+Verificado el 2026-11-28: `AGENTS.md` documenta los endpoints de exportación
+CSV, caches de frontend y autenticación, PRAGMAs SQLite, sincronización explícita
+de cuotas mensuales y el estado/tiempos de los 95 tests. `porHacer.md` ya refleja
+la revisión Alembic `0006`, las Fases 11 y 12 cerradas y los pendientes reales;
+la Fase 13 sigue abierta por 13.1 y 13.7.
 
 ### 13.7 Archivos principales
 
