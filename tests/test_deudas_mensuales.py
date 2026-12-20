@@ -3,8 +3,9 @@ from datetime import date, timedelta
 import pytest
 from sqlmodel import Session, select
 
+from bd.crud.deudaMensual import proximas_cuotas
 from bd.database import engine
-from bd.models import CuotaMensual
+from bd.models import CuotaMensual, User
 
 
 def _fecha_api(fecha: date) -> str:
@@ -637,3 +638,29 @@ def test_proximas_ordena_vencidas_primero(
     assert items[0]["vencida"] is True
     assert items[1]["vencida"] is False
     assert items[1]["dias_restantes"] == 3
+
+
+def test_cuota_aparecida_visible_antes_de_ventana_de_vencimiento(
+    auth_headers, crear_deuda_mensual
+):
+    headers = auth_headers("mensual_aparicion")
+    deuda = crear_deuda_mensual(
+        headers,
+        fecha_inicio="01-12-2025",
+        dia_aparicion=15,
+        dia_limite=5,
+    )
+    with Session(engine) as session:
+        user = session.exec(select(User)).one()
+
+    antes = proximas_cuotas(user, dias=7, hoy=date(2025, 12, 14))
+    durante = proximas_cuotas(user, dias=7, hoy=date(2025, 12, 15))
+    despues = proximas_cuotas(user, dias=7, hoy=date(2025, 12, 20))
+
+    assert not any(item["cuota"].numero == 1 for item in antes)
+    for items in (durante, despues):
+        cuota = next(item for item in items if item["deuda_mensual"].id == deuda["id"])
+        assert cuota["cuota"].fecha_aparicion == date(2025, 12, 15)
+        assert cuota["cuota"].fecha_limite == date(2026, 1, 5)
+        assert cuota["vencida"] is False
+        assert len(items) == 1

@@ -51,5 +51,21 @@ function formatoFechaInput(fecha) {
 }
 
 function fechaHoyISO() {
-    return new Date().toISOString().split('T')[0];
+    const hoy = new Date();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${hoy.getFullYear()}-${mes}-${dia}`;
+}
+
+function observarCambioDeDia(alCambiar) {
+    let ultimoDia = fechaHoyISO();
+    const comprobar = () => {
+        const hoy = fechaHoyISO();
+        if (hoy === ultimoDia) return;
+        ultimoDia = hoy;
+        alCambiar();
+    };
+    document.addEventListener('visibilitychange', comprobar);
+    window.addEventListener('focus', comprobar);
+    window.setInterval(comprobar, 60000);
 }

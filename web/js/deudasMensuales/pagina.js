@@ -87,6 +87,14 @@ function dmManejarClickLista(event) {
 
 async function dmInit() {
     dmEnlazarEventos();
+    observarCambioDeDia(async () => {
+        try {
+            await sincronizarDeudasMensuales();
+            await dmCargarTodo();
+        } catch (error) {
+            mostrarNotificacion(error.message || "No se pudieron actualizar las cuotas", "error");
+        }
+    });
 
     try {
         await dmCargarCatalogos();

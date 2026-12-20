@@ -643,6 +643,10 @@ function panelPagoMensualInfo(item) {
     return { moneda, periodo, estado };
 }
 
+function panelCuotaAparecida(item) {
+    return String(item.fecha_aparicion).slice(0, 10) <= fechaHoyISO();
+}
+
 function renderFilaPagoMensual(item) {
     const { moneda, periodo, estado } = panelPagoMensualInfo(item);
     return `
@@ -676,18 +680,17 @@ function renderPagosMensuales(items) {
 
     pagosMensualesItems = Array.isArray(items) ? items : [];
     const vencidas = pagosMensualesItems.filter(item => item.vencida);
-    const proximas = pagosMensualesItems.filter(item => !item.vencida);
+    const pendientes = pagosMensualesItems.filter(item => !item.vencida && panelCuotaAparecida(item));
+    const proximas = pagosMensualesItems.filter(item => !item.vencida && !panelCuotaAparecida(item));
 
     if (resumen) {
-        resumen.textContent = vencidas.length > 0
-            ? `${vencidas.length} vencida${vencidas.length === 1 ? '' : 's'} · ${proximas.length} próxima${proximas.length === 1 ? '' : 's'}`
-            : `${proximas.length} próxima${proximas.length === 1 ? '' : 's'}`;
+        resumen.textContent = `${vencidas.length} vencidas · ${pendientes.length} pendientes · ${proximas.length} próximas`;
     }
 
     if (pagosMensualesItems.length === 0) {
         contenedor.innerHTML = `
             <div class="p-6 text-center">
-                <p class="text-sm text-slate-400">No tenés cuotas mensuales vencidas ni próximas en 7 días.</p>
+                <p class="text-sm text-slate-400">No tenés cuotas mensuales pendientes ni próximas a vencer.</p>
                 <a href="deudasMensuales.html" class="inline-block mt-2 text-xs text-emerald-500 hover:underline font-medium">Gestionar deudas mensuales</a>
             </div>`;
         return;
@@ -706,7 +709,8 @@ function renderPagosMensuales(items) {
 
     contenedor.innerHTML = `
         ${seccion('Vencidas', 'text-rose-400', vencidas)}
-        ${seccion('Próximas 7 días', 'text-amber-400', proximas)}`;
+        ${seccion('Pendientes', 'text-amber-400', pendientes)}
+        ${seccion('Próximas', 'text-sky-300', proximas)}`;
 }
 
 async function cargarPagosMensuales() {
@@ -796,6 +800,14 @@ async function confirmarPagoMensual(event) {
 // ==================== INICIALIZACIÓN ====================
 
 function initPanel() {
+    observarCambioDeDia(async () => {
+        try {
+            await sincronizarDeudasMensuales();
+        } catch (error) {
+            console.error('Error sincronizando cuotas mensuales:', error);
+        }
+        cargarPagosMensuales();
+    });
     restaurarToggleDeudas();
     document.getElementById('toggleDeudas')?.addEventListener('change', () => {
         guardarToggleDeudas();

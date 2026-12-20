@@ -10,6 +10,8 @@ El frontend web está **conectado a la API** con datos reales: autenticación, d
 
 La app también se empaqueta como `.exe` de Windows (`dist\FlujoCaja\FlujoCaja.exe`), sin requerir Python ni internet.
 
+También se puede construir para Linux como paquete `.tar.gz` con PyInstaller. El build se ejecuta en Linux o mediante Docker Desktop desde Windows; consulta [BUILD_LINUX.md](./BUILD_LINUX.md) para los requisitos y pasos. El equipo Linux de destino necesita las bibliotecas Qt/WebEngine y un servidor gráfico compatible.
+
 ## Tecnologías
 
 - **Backend:** Python, FastAPI, Uvicorn
@@ -66,7 +68,7 @@ FlujoCaja/
 ├── menus/                      # CLI heredada
 ├── widget/                     # Utilidades visuales CLI heredadas
 ├── planes/                     # Planes de refactor y roadmap técnico
-├── tools/                      # Utilidades (mcp.py — helper para grafo de conocimiento MCP)
+├── tools/                      # Herramientas auxiliares del proyecto
 ├── tests/                      # Suite pytest (auth, cuentas, movimientos, reportes, entidades y deudas)
 ├── main.py                     # Entrypoint principal (BD + API + ventana)
 ├── app.py                      # Entrypoint CLI heredado
@@ -74,6 +76,12 @@ FlujoCaja/
 ├── pyproject.toml              # Config de pytest y ruff
 ├── requirements.txt
 ├── requirements-dev.txt        # Dependencias de desarrollo (pytest, httpx, ruff)
+├── FlujoCaja.spec              # Configuración PyInstaller (Windows y Linux)
+├── build.ps1                   # Build de escritorio para Windows
+├── build_linux.sh              # Build nativo para Linux
+├── build_linux_docker.ps1      # Build Linux desde Windows con Docker
+├── Dockerfile.linux-build      # Entorno Linux para el build con Docker
+├── BUILD_LINUX.md              # Requisitos, construcción y ejecución en Linux
 ├── run_tests.ps1               # Ejecuta los tests
 └── run_lint.ps1                # Ejecuta el lint
 ```

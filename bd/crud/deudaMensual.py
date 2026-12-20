@@ -829,7 +829,10 @@ def proximas_cuotas(
         condiciones_cuota = [
             CuotaMensual.user_id == str(user.id),
             CuotaMensual.estado == ESTADO_CUOTA_PENDIENTE,
-            CuotaMensual.fecha_limite <= limite,
+            # Las cuotas que ya aparecieron siguen visibles hasta pagarse,
+            # incluso si su vencimiento está fuera de la ventana próxima.
+            (CuotaMensual.fecha_aparicion <= hoy)
+            | (CuotaMensual.fecha_limite <= limite),
         ]
         # Las cuotas ya pertenecen al usuario; solo hace falta acotar por
         # moneda, y se resuelve con una subconsulta en vez de un IN con todos

@@ -289,7 +289,11 @@ function dmRenderDetalle() {
         .filter(cuota => cuota.estado === "pendiente" && String(cuota.fecha_limite) < hoy)
         .sort((a, b) => String(a.fecha_limite).localeCompare(String(b.fecha_limite)));
     const pendientes = cuotas
-        .filter(cuota => cuota.estado === "pendiente" && String(cuota.fecha_limite) >= hoy)
+        .filter(cuota => cuota.estado === "pendiente" && String(cuota.fecha_limite) >= hoy
+            && String(cuota.fecha_aparicion) <= hoy)
+        .sort((a, b) => String(a.fecha_limite).localeCompare(String(b.fecha_limite)));
+    const futuras = cuotas
+        .filter(cuota => cuota.estado === "pendiente" && String(cuota.fecha_aparicion) > hoy)
         .sort((a, b) => String(a.fecha_limite).localeCompare(String(b.fecha_limite)));
     const pagadas = cuotas
         .filter(cuota => cuota.estado === "pagada")
@@ -406,7 +410,8 @@ function dmRenderDetalle() {
 
             <div class="space-y-4 pt-1">
                 ${dmGrupoCuotas("Cuotas vencidas", "fa-circle-exclamation", "text-rose-400", vencidas, deuda)}
-                ${dmGrupoCuotas("Próximas cuotas", "fa-clock", "text-amber-300", pendientes, deuda)}
+                ${dmGrupoCuotas("Cuotas pendientes", "fa-clock", "text-amber-300", pendientes, deuda)}
+                ${dmGrupoCuotas("Cuotas futuras", "fa-clock", "text-sky-300", futuras, deuda)}
                 ${dmGrupoCuotas("Cuotas pagadas", "fa-circle-check", "text-emerald-400", pagadas, deuda)}
                 ${dmGrupoCuotas("Cuotas canceladas", "fa-ban", "text-slate-400", canceladas, deuda)}
                 ${cuotas.length === 0 ? '<p class="text-xs text-slate-500 italic">Esta deuda todavía no tiene cuotas generadas.</p>' : ""}
