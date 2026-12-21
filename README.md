@@ -10,7 +10,7 @@ El frontend web está **conectado a la API** con datos reales: autenticación, d
 
 La app también se empaqueta como `.exe` de Windows (`dist\FlujoCaja\FlujoCaja.exe`), sin requerir Python ni internet.
 
-También se puede construir para Linux como paquete `.tar.gz` con PyInstaller. El build se ejecuta en Linux o mediante Docker Desktop desde Windows; consulta [BUILD_LINUX.md](./BUILD_LINUX.md) para los requisitos y pasos. El equipo Linux de destino necesita las bibliotecas Qt/WebEngine y un servidor gráfico compatible.
+También se puede construir para Linux como paquete `.tar.gz` con PyInstaller. El build se ejecuta en Linux o mediante Docker Desktop desde Windows; consulta [BUILD_LINUX.md](./docs/BUILD_LINUX.md) para los requisitos y pasos. El equipo Linux de destino necesita las bibliotecas Qt/WebEngine y un servidor gráfico compatible.
 
 ## Tecnologías
 
@@ -76,14 +76,9 @@ FlujoCaja/
 ├── pyproject.toml              # Config de pytest y ruff
 ├── requirements.txt
 ├── requirements-dev.txt        # Dependencias de desarrollo (pytest, httpx, ruff)
-├── FlujoCaja.spec              # Configuración PyInstaller (Windows y Linux)
-├── build.ps1                   # Build de escritorio para Windows
-├── build_linux.sh              # Build nativo para Linux
-├── build_linux_docker.ps1      # Build Linux desde Windows con Docker
-├── Dockerfile.linux-build      # Entorno Linux para el build con Docker
-├── BUILD_LINUX.md              # Requisitos, construcción y ejecución en Linux
-├── run_tests.ps1               # Ejecuta los tests
-└── run_lint.ps1                # Ejecuta el lint
+├── empaquetado/                # PyInstaller y construcción para Windows y Linux
+├── docs/                       # Diagrama e instrucciones de construcción Linux
+└── scripts/                    # Utilidades de desarrollo, tests y lint
 ```
 
 ## Rutas de la API
@@ -146,8 +141,8 @@ loopback y consulta `/health` y `/health/token`. Instala las dependencias con
 `pip install -r requirements-dev.txt` dentro del venv.
 
 ```bash
-python -m pytest tests -q --durations=10 # suite + tiempos por test (o .\run_tests.ps1)
-python -m ruff check api bd web tests # lint Python (o .\run_lint.ps1)
+python -m pytest tests -q --durations=10 # suite + tiempos por test (o .\scripts\run_tests.ps1)
+python -m ruff check api bd web tests # lint Python (o .\scripts\run_lint.ps1)
 ```
 
 La base de pruebas es temporal y aislada (override de `%APPDATA%` en `tests/conftest.py`).

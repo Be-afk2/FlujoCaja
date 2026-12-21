@@ -2,7 +2,7 @@
 # Build nativo de FlujoCaja para Linux (one-dir) y archivo tar.gz.
 set -euo pipefail
 
-ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 if [[ "$(uname -s)" != "Linux" ]]; then
@@ -27,7 +27,7 @@ echo "== Instalando dependencias de build en .venv-linux =="
 "$BUILD_PYTHON" -m pip install -r requirements-dev.txt
 
 echo "== Ejecutando PyInstaller para $(uname -m) =="
-"$BUILD_PYTHON" -m PyInstaller --noconfirm --clean FlujoCaja.spec
+"$BUILD_PYTHON" -m PyInstaller --noconfirm --clean empaquetado/FlujoCaja.spec
 
 APP_DIR="$ROOT_DIR/dist/FlujoCaja"
 cp THIRD_PARTY_NOTICES.md "$APP_DIR/"

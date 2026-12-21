@@ -1,12 +1,13 @@
 # Build de FlujoCaja como app de escritorio (one-dir) + zip.
 # Requisitos: internet (para pip), el resto es local.
 $ErrorActionPreference = "Stop"
+Set-Location (Resolve-Path (Join-Path $PSScriptRoot ".."))
 
 Write-Host "== Instalando dependencias de build =="
 & .\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
 Write-Host "== Ejecutando PyInstaller =="
-& .\venv\Scripts\python.exe -m PyInstaller --noconfirm --clean FlujoCaja.spec
+& .\venv\Scripts\python.exe -m PyInstaller --noconfirm --clean empaquetado/FlujoCaja.spec
 
 # Licencias y aviso de terceros junto al exe (obligatorio si se distribuye)
 Write-Host "== Copiando licencias y avisos =="

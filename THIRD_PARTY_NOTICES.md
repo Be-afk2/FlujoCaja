@@ -111,6 +111,6 @@ Si el `.exe` se llega a **distribuir a terceros**, antes se debe:
    - **Opción B — migrar a PySide6 (LGPL-3.0):** permite distribuirlo cerrado.
 2. **Incluir al distribuir:**
    - `licenses/GPL-3.0.txt` y/o `licenses/LGPL-3.0.txt` (según stack final).
-   - Este `THIRD_PARTY_NOTICES.md` (ya lo copia `build.ps1` junto al exe).
+   - Este `THIRD_PARTY_NOTICES.md` (ya lo copia `empaquetado/build.ps1` junto al exe).
    - Los textos OFL/Apache/FA/MIT de `web/` (ya dentro del paquete).
    - En LGPL: aviso prominente del uso de Qt + instalación justa p/ re-enlazar.

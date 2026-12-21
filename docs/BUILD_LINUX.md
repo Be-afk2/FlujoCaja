@@ -25,7 +25,7 @@ Con Docker Desktop instalado y en ejecución, desde PowerShell en la raíz del
 repositorio:
 
 ```powershell
-.\build_linux_docker.ps1
+.\empaquetado\build_linux_docker.ps1
 ```
 
 El script construye la imagen Ubuntu 22.04 y deja
@@ -38,8 +38,8 @@ y las dependencias Python, por lo que requiere conexión a internet.
 Desde la raíz del repositorio:
 
 ```bash
-chmod +x build_linux.sh
-./build_linux.sh
+chmod +x empaquetado/build_linux.sh
+./empaquetado/build_linux.sh
 ```
 
 El script crea un entorno aislado `.venv-linux`, instala las dependencias de

@@ -14,6 +14,6 @@ tar -C "$SOURCE_DIR" \
   -cf - . | tar -C "$WORK_DIR" -xf -
 
 cd "$WORK_DIR"
-PYTHON=python3 bash build_linux.sh
+PYTHON=python3 bash empaquetado/build_linux.sh
 cp "dist/FlujoCaja-linux-$(uname -m).tar.gz" "$OUTPUT_DIR/"
 echo "Artefacto copiado a $OUTPUT_DIR"

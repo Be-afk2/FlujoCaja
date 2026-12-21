@@ -1,11 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Especificación de PyInstaller para FlujoCaja (one-dir).
-# Build Windows: .\build.ps1
-# Build Linux: ./build_linux.sh
+# Build Windows: .\empaquetado\build.ps1
+# Build Linux: ./empaquetado/build_linux.sh
 
 import sys
+from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_submodules
+
+root = Path(SPECPATH).parent
 
 hiddenimports = []
 for _pkg in [
@@ -22,15 +25,15 @@ for _pkg in [
     hiddenimports += collect_submodules(_pkg)
 
 datas = [
-    ("web", "web"),
-    ("alembic", "alembic"),
-    ("alembic.ini", "."),
-    ("assets", "assets"),
+    (str(root / "web"), "web"),
+    (str(root / "alembic"), "alembic"),
+    (str(root / "alembic.ini"), "."),
+    (str(root / "assets"), "assets"),
 ]
 
 a = Analysis(
-    ["main.py"],
-    pathex=[],
+    [str(root / "main.py")],
+    pathex=[str(root)],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,
@@ -64,7 +67,7 @@ exe = EXE(
     upx=True,
     console=False,
     disable_windowed_traceback=False,
-    icon=["assets/icon.ico" if sys.platform == "win32" else "assets/icon.png"],
+    icon=[str(root / "assets" / ("icon.ico" if sys.platform == "win32" else "icon.png"))],
 )
 
 coll = COLLECT(

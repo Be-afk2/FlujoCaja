@@ -19,7 +19,7 @@ python main.py --bd             # DB init only
 python main.py --web            # web shell only
 python scripts/build_tailwind.py # rebuild web/css/tailwind.css (standalone CLI)
 python -m pytest tests -q --durations=10 # run tests and report slowest cases
-python -m ruff check api bd web tests # Python lint (or .\run_lint.ps1)
+python -m ruff check api bd web tests # Python lint (or .\scripts\run_lint.ps1)
 ```
 
 ## Architecture
