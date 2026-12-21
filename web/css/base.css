@@ -58,3 +58,56 @@ body {
 .fade-in-suave {
     animation: page-fade-in .18s ease-out;
 }
+
+.menu-compacto,
+.menu-fondo {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    body.sidebar-responsive {
+        padding-top: 3rem;
+    }
+
+    body.sidebar-responsive > main,
+    body.sidebar-responsive > .h-screen {
+        height: calc(100vh - 3rem);
+    }
+
+    .menu-compacto {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3rem;
+        padding: 0 1rem;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-bottom: 1px solid #334155;
+        z-index: 51;
+        font-weight: 600;
+    }
+
+    .menu-fondo.activo {
+        display: block;
+        position: fixed;
+        inset: 3rem 0 0;
+        background: rgba(0, 0, 0, .55);
+        z-index: 49;
+    }
+
+    [data-purpose="sidebar"].sidebar-abierto {
+        display: flex !important;
+        flex-direction: column;
+        position: fixed;
+        top: 3rem;
+        bottom: 0;
+        left: 0;
+        width: min(16rem, 85vw);
+        overflow-y: auto;
+        z-index: 50;
+    }
+}

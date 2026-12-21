@@ -343,7 +343,7 @@ def movimientos_filtrados(
             .where(and_(*condiciones))
             .offset(offset)
             .limit(cantidad)
-            .order_by(Movimiento.fecha.desc())
+            .order_by(Movimiento.fecha.desc(), Movimiento.id.desc())
         )
 
         # count(*) lo resuelve SQLite con el indice (user_id, fecha) sin

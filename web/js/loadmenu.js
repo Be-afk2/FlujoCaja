@@ -1,4 +1,4 @@
-const COMPONENT_CACHE_PREFIX = 'flujocaja:component:v1:';
+const COMPONENT_CACHE_PREFIX = 'flujocaja:component:v3:';
 
 function leerComponenteCache(file) {
     try {
@@ -38,17 +38,20 @@ function prepararComponente(element) {
     }
 }
 
-async function cargarComponente(element, file) {
+async function cargarComponente(element, file, htmlActual = null) {
     try {
-        const response = await fetch(file);
+        const response = await fetch(file, { cache: 'no-cache' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const html = await response.text();
+        if (html === htmlActual) return;
         guardarComponenteCache(file, html);
         element.innerHTML = html;
         prepararComponente(element);
     } catch (error) {
         console.warn(`No se pudo cargar el componente ${file}:`, error);
-        element.innerHTML = '<p class="p-6 text-sm text-slate-500">Menú no disponible</p>';
+        if (!htmlActual) {
+            element.innerHTML = '<p class="p-6 text-sm text-slate-500">Menú no disponible</p>';
+        }
     }
 }
 
@@ -62,6 +65,7 @@ function loadComponents() {
         if (htmlCacheado) {
             element.innerHTML = htmlCacheado;
             prepararComponente(element);
+            pendientes.push(cargarComponente(element, file, htmlCacheado));
             continue;
         }
 
@@ -128,4 +132,47 @@ async function cargarNombreUsuario() {
     }
 }
 
+function prepararMenuCompacto() {
+    const sidebar = document.querySelector('[data-purpose="sidebar"]');
+    if (!sidebar) return;
+    if (!sidebar.id) sidebar.id = 'menuLateral';
+    document.body.classList.add('sidebar-responsive');
+
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'menu-compacto';
+    boton.textContent = '☰  Menú';
+    boton.setAttribute('aria-controls', sidebar.id);
+    boton.setAttribute('aria-expanded', 'false');
+
+    const fondo = document.createElement('button');
+    fondo.type = 'button';
+    fondo.className = 'menu-fondo';
+    fondo.tabIndex = -1;
+    fondo.setAttribute('aria-label', 'Cerrar menú');
+
+    function mostrarMenu(abierto) {
+        sidebar.classList.toggle('sidebar-abierto', abierto);
+        fondo.classList.toggle('activo', abierto);
+        boton.setAttribute('aria-expanded', String(abierto));
+    }
+
+    boton.addEventListener('click', () => mostrarMenu(!sidebar.classList.contains('sidebar-abierto')));
+    fondo.addEventListener('click', () => mostrarMenu(false));
+    sidebar.addEventListener('click', event => {
+        if (event.target.closest('a')) mostrarMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && sidebar.classList.contains('sidebar-abierto')) {
+            mostrarMenu(false);
+            boton.focus();
+        }
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', event => {
+        if (event.matches) mostrarMenu(false);
+    });
+    document.body.prepend(boton, fondo);
+}
+
+prepararMenuCompacto()
 loadComponents()

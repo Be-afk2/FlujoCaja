@@ -79,7 +79,7 @@ async function cargarDashboard() {
     try {
         const [resumen, movimientos, cuentas] = await Promise.all([
             get(`resumen/mensual?anio=${anio}&mes=${mes}&moneda_id=${monedaId}`),
-            get(`movimientos/?cantidad=5&moneda_id=${monedaId}`),
+            get(`movimientos/?cantidad=10&moneda_id=${monedaId}`),
             getCached('cuentas/'),
         ]);
 
@@ -329,7 +329,7 @@ function setTipoEditar(type) {
     }
 }
 
-function filtrosQuery(cantidad = '50') {
+function filtrosQuery(cantidad = '10') {
     const params = new URLSearchParams();
     if (cantidad) params.set('cantidad', cantidad);
     const moneda = document.getElementById('filtroMoneda')?.value;
@@ -379,7 +379,7 @@ async function cargarMovimientos() {
         });
 
         const totalEl = document.getElementById('totalMovimientos');
-        if (totalEl) totalEl.textContent = `Total: ${resp.total}`;
+        if (totalEl) totalEl.textContent = `Mostrando ${resp.data.length} de ${resp.total}`;
     } catch (error) {
         console.error('Error cargando movimientos:', error);
         tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Error al cargar movimientos.</td></tr>';

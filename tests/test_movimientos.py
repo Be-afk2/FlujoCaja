@@ -106,6 +106,33 @@ def test_filtro_por_es_ingreso(client, auth_headers, crear_cuenta, crear_movimie
     assert r.json()["data"][0]["monto"] == -50.0
 
 
+def test_historial_pagina_movimientos_de_la_misma_fecha(client, auth_headers, crear_cuenta, crear_movimiento):
+    headers = auth_headers("historial_paginado")
+    cuenta = crear_cuenta(headers)
+    movimientos = [
+        crear_movimiento(headers, cuenta["id"], monto=monto, fecha="15-01-2026")
+        for monto in (100.0, -20.0, 30.0)
+    ]
+    paginas = [
+        client.get(
+            "/movimientos/",
+            params={"pagina": pagina, "cantidad": 2, "fecha_desde": "15-01-2026"},
+            headers=headers,
+        ).json()
+        for pagina in (1, 2)
+    ]
+    assert all(pagina["total"] == 3 for pagina in paginas)
+    assert [mov["id"] for pagina in paginas for mov in pagina["data"]] == [
+        mov["id"] for mov in reversed(movimientos)
+    ]
+    gastos = client.get(
+        "/movimientos/",
+        params={"es_ingreso": "false", "cuenta_id": cuenta["id"]},
+        headers=headers,
+    ).json()
+    assert [mov["monto"] for mov in gastos["data"]] == [-20.0]
+
+
 def test_filtro_por_moneda(client, auth_headers, crear_cuenta, crear_movimiento):
     headers = auth_headers("mov12")
     monedas = client.get("/monedas/", headers=headers).json()

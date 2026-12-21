@@ -8,7 +8,7 @@ from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineS
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import QApplication, QFileDialog
 
-from config import API_HOST, API_PORT, APP_NAME, DATA_DIR, RESOURCE_DIR
+from config import API_HOST, API_PORT, APP_NAME, DATA_DIR, IS_FROZEN, RESOURCE_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +24,9 @@ def main():
     profile = QWebEngineProfile(APP_NAME)
     profile.setPersistentStoragePath(str(DATA_DIR / "QtWebEngine"))
     profile.setCachePath(str(DATA_DIR / "QtWebEngine" / "Cache"))
+    if not IS_FROZEN:
+        # Al ejecutar desde el código fuente, cargar siempre los archivos actuales.
+        profile.setHttpCacheType(QWebEngineProfile.HttpCacheType.NoCache)
     profile.settings().setAttribute(
         QWebEngineSettings.WebAttribute.LocalStorageEnabled,
         True
