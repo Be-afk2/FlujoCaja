@@ -3,8 +3,8 @@
     navigation: auto;
 }
 
-body {
-    animation: page-fade-in .18s ease-out;
+html {
+    background-color: #0f172a;
 }
 
 @keyframes page-fade-in {

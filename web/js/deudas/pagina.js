@@ -178,8 +178,10 @@ async function initDeudas() {
     enlazarEventos();
 
     try {
-        await cargarCatalogos();
-        await sincronizarDeudasMensuales();
+        await Promise.all([
+            cargarCatalogos(),
+            sincronizarDeudasMensuales(),
+        ]);
         await recargarTodo();
     } catch (error) {
         console.error("Error inicializando deudas:", error);
