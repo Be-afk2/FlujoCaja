@@ -40,10 +40,11 @@ Formulario con:
 
 - Nombre, obligatorio y escrito por el usuario (por ejemplo, “Viaje al sur” o “Compra oficina”).
 - Presupuesto, opcional.
+- Si se ingresa presupuesto, seleccionar una cuenta de referencia para su moneda. La cuenta solo define la moneda del presupuesto; cada movimiento conserva su propia cuenta.
 - Fecha de inicio y fecha de fin, opcionales.
 - Estado, con valor inicial `planificado`.
 
-Validar que el nombre no quede vacío, que el monto sea válido y que la fecha final no sea anterior a la inicial. Permitir continuar sin presupuesto o fechas.
+Validar que el nombre no quede vacío, que el monto sea válido, que la cuenta de referencia pertenezca al usuario y que la fecha final no sea anterior a la inicial. Permitir continuar sin presupuesto o fechas.
 
 ### 2.3 Detalle del grupo
 
@@ -52,35 +53,51 @@ Encabezado:
 - Nombre, estado y fechas.
 - Presupuesto y total real.
 - Disponible o exceso sobre presupuesto, con señal de color y texto; no depender solo del color.
+- Si hay movimientos en otras monedas, mostrar subtotales separados y comparar el presupuesto solo contra los gastos en la moneda de la cuenta de referencia. No convertir ni sumar monedas distintas.
+- Mostrar ingresos y gastos por separado. Los ingresos no reducen el gasto acumulado ni el consumo del presupuesto.
 - Acciones editar, cambiar estado, agregar gasto y vincular gasto existente.
 
 Lista de movimientos:
 
 - Fecha, descripción, categoría, cuenta y monto.
+- Tipo de movimiento (ingreso o gasto) y moneda derivada de la cuenta asociada.
 - Mantener acceso al detalle/edición normal del movimiento.
-- Mostrar el total del grupo. Si no existe presupuesto, no mostrar saldo restante.
+- Mostrar totales de ingresos y gastos por separado, con subtotales por moneda. Si no existe presupuesto, no mostrar saldo restante.
 - Si el grupo no tiene movimientos, mostrar estado vacío con acción para agregar el primero.
 
 ### 2.4 Agregar un gasto nuevo
 
 Abrir el formulario normal de movimiento con el grupo ya seleccionado. El usuario completa monto, fecha, categoría, descripción y **una cuenta**. No agregar una interfaz para repartir un gasto individual entre cuentas.
 
-Al guardar, el movimiento se crea como movimiento normal y queda vinculado al grupo. Debe actualizarse el saldo de la cuenta y los resúmenes usando el flujo existente.
+Al guardar, el movimiento se crea como movimiento normal y queda vinculado al grupo. Debe actualizarse el saldo de la cuenta y los resúmenes usando el flujo existente. La moneda mostrada viene de la cuenta seleccionada. Se permiten ingresos y gastos normales, pero no movimientos asociados a deudas.
 
 ### 2.5 Vincular gastos ya registrados
 
-Permitir buscar movimientos existentes que todavía no tengan grupo. En cada resultado mostrar fecha, descripción, monto, cuenta y categoría para evitar elegir el incorrecto.
+Permitir buscar movimientos existentes que todavía no tengan grupo y no estén asociados a una deuda. En cada resultado mostrar fecha, descripción, tipo (ingreso/gasto), monto, cuenta, moneda y categoría para evitar elegir el incorrecto.
 
 Al confirmar, vincular el movimiento sin editar monto, cuenta, categoría ni fecha. Un movimiento no puede quedar en más de un grupo.
 
-Desde la pantalla de movimientos, permitir seleccionar un grupo o quitar la asociación. Si el movimiento está asociado a otro grupo, mostrar su nombre y pedir confirmación antes de moverlo.
+Desde la pantalla de movimientos, permitir seleccionar un grupo o quitar la asociación. Si el movimiento está asociado a otro grupo, mostrar su nombre y pedir confirmación antes de moverlo. No mostrar la acción para movimientos asociados a deuda.
 
-### 2.6 Cerrar y eliminar
+### 2.6 Fechas y filtro de movimientos
 
-- **Cerrar** conserva el grupo y sus movimientos; no borra registros ni revierte saldos.
-- **Eliminar** debe pedir confirmación e indicar claramente que solo eliminará el grupo y dejará sus movimientos sin agrupar.
+Las fechas de inicio y fin del grupo son opcionales y describen el periodo esperado. No bloquean la asociación de movimientos. Si se agrega un movimiento posterior a la fecha de fin, permitir guardarlo y mostrar un aviso informativo, por ejemplo: “La fecha de fin del grupo ya pasó; el movimiento se agregará de todos modos”. No cerrar el grupo automáticamente.
+
+El filtro de fechas del detalle consulta la fecha de cada movimiento. Al activar un rango, los movimientos fuera de este quedan ocultos hasta limpiar el filtro. Mostrar el total del grupo completo y, por separado, el subtotal visible del periodo para que el usuario sepa qué representa cada cifra.
+
+### 2.7 Cerrar, reabrir y eliminar
+
+- **Cerrar** conserva el grupo y sus movimientos; no borra registros ni revierte saldos. El grupo pasa a solo lectura: no se puede editar, agregar, quitar ni mover movimientos; solo consultar el detalle.
+- Los movimientos vinculados a un grupo cerrado tampoco se pueden editar ni eliminar desde la pantalla general de movimientos. Mostrar un mensaje que indique que primero se debe reabrir el grupo.
+- **Reabrir** solicita la contraseña actual y muestra que, al confirmar, volverá a habilitar las modificaciones. La contraseña se valida en el servidor; la interfaz no debe guardarla.
+- **Eliminar** un grupo abierto debe pedir confirmación e indicar claramente que solo eliminará el grupo y dejará sus movimientos sin agrupar. No mostrar eliminación directa para un grupo cerrado; primero debe reabrirse con contraseña.
 - Nunca borrar los movimientos al eliminar un grupo.
-- Permitir volver a cambiar el estado de un grupo cerrado según las transiciones que defina la API.
+- Después de reabrir, devolver las acciones normales de edición, vínculo y eliminación del grupo.
+
+### 2.8 Exportar
+
+- La exportación general de movimientos conserva su formato actual y no agrega información del grupo.
+- La exportación iniciada desde el detalle descarga los movimientos de ese grupo e incluye una columna con el nombre del grupo.
 
 ## 3. Planes de compra
 

@@ -1,5 +1,5 @@
-# PyInstaller builds for the OS it runs on. Ubuntu 22.04 gives a reproducible
-# Linux build environment without requiring Linux on the host machine.
+# PyInstaller builds for the OS it runs on. Ubuntu 22.04 provides a consistent
+# build target, though the floating tag and apt repository are not byte-reproducible.
 FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive

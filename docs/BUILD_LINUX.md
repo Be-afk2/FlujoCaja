@@ -43,9 +43,16 @@ chmod +x empaquetado/build_linux.sh
 ```
 
 El script crea un entorno aislado `.venv-linux`, instala las dependencias de
-`requirements-dev.txt`, ejecuta PyInstaller y crea
+`requirements-build.txt`, ejecuta PyInstaller y crea
 `dist/FlujoCaja-linux-<arquitectura>.tar.gz`. No modifica el entorno virtual de
-Windows.
+Windows. Si el Python usado para crear el entorno cambia de versión menor, el
+script lo detecta y pide recrear `.venv-linux`.
+
+La versión de PyInstaller y las dependencias de la aplicación están fijadas en
+los archivos de requisitos. La imagen `ubuntu:22.04` y los paquetes del sistema
+se resuelven desde etiquetas/repositorios móviles, así que las compilaciones no
+son reproducibles byte por byte. Para eso habría que fijar también el digest de
+la imagen y las versiones de apt.
 
 ## Ejecución
 

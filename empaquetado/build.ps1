@@ -4,10 +4,19 @@ $ErrorActionPreference = "Stop"
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot ".."))
 
 Write-Host "== Instalando dependencias de build =="
-& .\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+$python = Join-Path (Get-Location) "venv\Scripts\python.exe"
+if (-not (Test-Path $python -PathType Leaf)) {
+    throw "No se encontró el Python del entorno virtual: $python. Crea venv e instala requirements-build.txt."
+}
+& $python -m pip install -r requirements-build.txt
+if ($LASTEXITCODE -ne 0) { throw "Falló la instalación de dependencias de build (pip, código $LASTEXITCODE)." }
 
 Write-Host "== Ejecutando PyInstaller =="
-& .\venv\Scripts\python.exe -m PyInstaller --noconfirm --clean empaquetado/FlujoCaja.spec
+& $python -m PyInstaller --noconfirm --clean empaquetado/FlujoCaja.spec
+if ($LASTEXITCODE -ne 0) { throw "Falló PyInstaller (código $LASTEXITCODE)." }
+if (-not (Test-Path "dist\FlujoCaja\FlujoCaja.exe" -PathType Leaf)) {
+    throw "PyInstaller terminó sin error, pero no generó dist\FlujoCaja\FlujoCaja.exe."
+}
 
 # Licencias y aviso de terceros junto al exe (obligatorio si se distribuye)
 Write-Host "== Copiando licencias y avisos =="

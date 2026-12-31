@@ -10,19 +10,11 @@ from PyInstaller.utils.hooks import collect_submodules
 
 root = Path(SPECPATH).parent
 
-hiddenimports = []
-for _pkg in [
-    "uvicorn",
-    "alembic",
-    "sqlalchemy",
-    "sqlmodel",
-    "pydantic",
-    "passlib",
-    "bcrypt",
-    "rich",
-    "multipart",
-]:
-    hiddenimports += collect_submodules(_pkg)
+# Uvicorn selecciona loop/protocolos por import dinámico. Passlib carga su
+# backend bcrypt de forma diferida. PyInstaller ya tiene hooks para las demás
+# dependencias (SQLAlchemy, Pydantic, Qt, etc.), por lo que no recopilamos todo.
+hiddenimports = collect_submodules("uvicorn")
+hiddenimports += ["passlib.handlers.bcrypt"]
 
 datas = [
     (str(root / "web"), "web"),

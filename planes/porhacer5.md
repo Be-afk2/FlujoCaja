@@ -27,20 +27,33 @@ La solución debe integrarse con los movimientos, cuentas, categorías, monedas 
 
 ### 1.1 Modelo y reglas
 
-- [ ] Crear un modelo de grupo de compra con `id`, `user_id`, `nombre`, `presupuesto` opcional, `fecha_inicio` y `fecha_fin` opcionales, `estado`, `created_at` y `updated_at`.
+- [ ] Crear un modelo de grupo de compra con `id`, `user_id`, `nombre`, `presupuesto` opcional, `cuenta_presupuesto_id` opcional (cuenta de referencia para la moneda del presupuesto), `fecha_inicio` y `fecha_fin` opcionales, `estado`, `created_at` y `updated_at`.
 - [ ] Definir estados iniciales `planificado`, `en_curso` y `cerrado`; documentar las transiciones permitidas.
 - [ ] Agregar `grupo_compra_id` opcional a `Movimiento`, con relación e índice por usuario/grupo.
 - [ ] Mantener la regla de que un movimiento pertenece a cero o un grupo. Cambiarlo de grupo no crea ni borra el movimiento.
 - [ ] No permitir que el grupo cambie cuenta, categoría, moneda o monto de un movimiento; esos campos se editan desde el movimiento.
-- [ ] El presupuesto del grupo usa la moneda por defecto de la cuenta del usuario. Los movimientos de otra moneda no se convierten automáticamente; definir en UI/API cómo se muestran y si se bloquean para evitar sumas incorrectas. Recomendación inicial: exigir que los gastos del grupo tengan la misma moneda que el presupuesto; si no hay presupuesto, mostrar subtotales por moneda.
-- [ ] Cerrar un grupo conserva sus movimientos y no los bloquea para edición. Eliminar un grupo solo desvincula movimientos, nunca los elimina.
+- [ ] La moneda de cada movimiento se hereda de la cuenta elegida para ese movimiento; no se agrega una moneda independiente al movimiento ni se convierte automáticamente.
+- [ ] Si el grupo tiene presupuesto, asociarlo a una cuenta de referencia para obtener la moneda del presupuesto. Esa cuenta solo define la moneda: no obliga a pagar los movimientos del grupo desde ella.
+- [ ] Permitir movimientos de cuentas con otras monedas dentro del grupo, pero mostrar totales separados por moneda. Comparar el presupuesto únicamente contra gastos en la moneda de la cuenta de referencia; no mezclar monedas en una suma.
+- [ ] Permitir agrupar cualquier movimiento que no esté asociado a una deuda (`es_deuda = false`), incluidos ingresos. Mostrar ingresos y gastos por separado; solo los gastos consumen presupuesto.
+- [ ] Al cerrar un grupo, volverlo de solo lectura: no se pueden editar sus datos, movimientos ni asociaciones; se conserva y solo se puede consultar.
+- [ ] Para reabrir un grupo cerrado, requerir confirmación de contraseña actual y validarla en el servidor contra la cuenta autenticada. La reapertura restaura las acciones de edición.
+- [ ] Un grupo abierto puede eliminarse con confirmación; solo se desvinculan movimientos, nunca se eliminan. Un grupo cerrado no se elimina directamente: primero se debe reabrir con contraseña.
+- [ ] Las fechas de inicio y fin son opcionales y descriptivas. La fecha de fin no cierra el grupo ni impide agregar o vincular movimientos posteriores.
+- [ ] El filtro de fechas de movimientos se aplica a `Movimiento.fecha`, no a las fechas descriptivas del grupo. Los movimientos fuera del rango activo se ocultan de la lista; al limpiar el filtro vuelven a aparecer.
 
 ### 1.2 CRUD y API
 
 - [ ] CRUD protegido de grupos, aislado por `user_id`.
 - [ ] Listado con filtros por estado y fechas, conteo de movimientos y total real.
-- [ ] Endpoint para vincular/desvincular movimientos existentes; validar propiedad del usuario y evitar asociación a más de un grupo.
+- [ ] Endpoint para vincular/desvincular movimientos existentes; validar propiedad del usuario, `es_deuda = false` y evitar asociación a más de un grupo.
 - [ ] Permitir crear un movimiento con `grupo_compra_id` opcional desde el flujo actual.
+- [ ] Al crear, editar o vincular, permitir ingresos y gastos normales; rechazar movimientos asociados a deuda tanto en API como en la interfaz.
+- [ ] Extender filtros/listados para consultar movimientos del grupo y devolver la asociación actual en la respuesta de movimientos.
+- [ ] Aplicar solo lectura en servidor para grupos cerrados a toda edición, alta, baja o cambio de asociación; agregar endpoint de reapertura que valide contraseña actual sin registrarla en logs ni persistirla.
+- [ ] Impedir también desde la API general de movimientos editar, eliminar, cambiar de grupo o desvincular un movimiento perteneciente a un grupo cerrado; reabrir el grupo vuelve a habilitar esas acciones.
+- [ ] Añadir filtro de fechas por `Movimiento.fecha` al detalle del grupo; el filtro afecta visibilidad y totales filtrados, no modifica los movimientos ni el total general guardado.
+- [ ] La exportación general de movimientos conserva el formato actual y no agrega columna de grupo. La exportación desde el detalle del grupo incluye solo sus movimientos y agrega una columna con el nombre del grupo.
 - [ ] Al eliminar grupo, usar una operación transaccional que desvincule sus movimientos.
 - [ ] DTOs de entrada/salida con validación de nombre, fechas, presupuesto, estado e IDs.
 
@@ -48,11 +61,16 @@ La solución debe integrarse con los movimientos, cuentas, categorías, monedas 
 
 - [ ] Página nueva con lista de grupos, filtros y resumen de presupuesto frente al gasto real.
 - [ ] Crear/editar grupo con nombre libre, presupuesto opcional, rango de fechas y estado.
+- [ ] Si se captura presupuesto, pedir una cuenta de referencia del usuario y derivar de ella la moneda; mostrar que los movimientos pueden usar otras cuentas y monedas.
 - [ ] Detalle del grupo con movimientos, total y saldo/exceso de presupuesto.
 - [ ] Agregar gasto nuevo desde el detalle; seleccionar una cuenta por movimiento.
 - [ ] Vincular movimientos existentes con búsqueda por fecha, descripción, cuenta y categoría.
 - [ ] Desde movimientos, permitir asignar o cambiar el grupo; si ya está agrupado, mostrar el grupo actual y confirmar el cambio.
-- [ ] Confirmación clara al eliminar grupo, indicando que los movimientos se conservarán sin grupo.
+- [ ] Deshabilitar todas las acciones de edición para grupos cerrados; conservar navegación y lectura del detalle.
+- [ ] Para reabrir un grupo cerrado, solicitar la contraseña actual y explicar que la confirmación habilita nuevamente la edición. La API debe validar la contraseña.
+- [ ] Confirmación clara al eliminar grupo abierto, indicando que los movimientos se conservarán sin grupo. No ofrecer eliminación directa para grupos cerrados.
+- [ ] Agregar filtro por fecha de movimiento en el detalle. Al aplicarlo, ocultar los movimientos fuera del rango; mostrar que el resumen del periodo filtrado es distinto del total general del grupo.
+- [ ] Ofrecer exportación general sin datos de grupo y exportación contextual desde el detalle con columna `grupo`.
 
 ### 1.4 Migración y compatibilidad
 
@@ -65,7 +83,14 @@ La solución debe integrarse con los movimientos, cuentas, categorías, monedas 
 - [ ] Probar aislamiento por usuario en CRUD y vínculo de movimientos.
 - [ ] Probar que un movimiento solo puede pertenecer a un grupo.
 - [ ] Probar eliminar grupo sin borrar movimientos y revisar los totales del grupo.
-- [ ] Probar fechas, estados, presupuesto y comportamiento de monedas.
+- [ ] Probar fechas opcionales y que una fecha de fin pasada no impida nuevas asociaciones.
+- [ ] Probar que un grupo cerrado rechaza en servidor cualquier modificación y que no se puede eliminar directamente.
+- [ ] Probar que un movimiento vinculado a un grupo cerrado tampoco se puede editar ni eliminar desde la API general de movimientos.
+- [ ] Probar reapertura con contraseña válida e inválida, asegurando que la contraseña no se almacena ni se registra.
+- [ ] Probar filtro de movimientos por fecha y que limpiar el filtro restaure las filas y totales generales.
+- [ ] Probar exportaciones: la general omite el grupo y la exportación del detalle incluye el grupo correcto.
+- [ ] Probar gastos e ingresos no asociados a deuda, rechazar movimientos `es_deuda = true` y verificar que solo los gastos consuman presupuesto.
+- [ ] Probar presupuesto en la moneda de la cuenta de referencia, movimientos en monedas distintas y subtotales separados sin conversión.
 - [ ] Documentar flujos de grupo y reglas de borrado.
 
 ## Etapa 2 - Planificador de compras
@@ -140,7 +165,13 @@ La solución debe integrarse con los movimientos, cuentas, categorías, monedas 
 - Los grupos tienen nombre libre; no hay tipos predefinidos como viaje o evento.
 - Un grupo contiene múltiples movimientos y cada movimiento usa una cuenta. No se divide un mismo movimiento entre cuentas.
 - Un movimiento pertenece a cero o un grupo. Se puede agrupar desde ambas vistas.
-- Grupo con presupuesto, fechas y estado; los campos opcionales deben poder omitirse.
+- Se pueden agrupar movimientos de ingreso o gasto que no estén asociados a una deuda; los movimientos de deuda quedan fuera.
+- Grupo cerrado es de solo lectura. Reabrirlo requiere validar la contraseña actual en el servidor; no se borra al cerrar.
+- Los movimientos de grupos cerrados tampoco se editan ni eliminan desde la sección general de movimientos hasta reabrir el grupo.
+- La moneda de cada movimiento procede de su cuenta. De forma provisional, el presupuesto toma la moneda de una cuenta de referencia; otras monedas se muestran por separado y no se convierten. Esta decisión puede revisarse antes de implementar si cambia el modelo de monedas.
+- Grupo con presupuesto, fechas y estado; los campos opcionales deben poder omitirse. Las fechas describen el periodo y no bloquean movimientos posteriores a la fecha de fin.
+- El filtro de fechas usa la fecha de cada movimiento; fuera del rango activo no se muestra.
+- La exportación general no identifica el grupo; la exportación desde un grupo sí incluye esa información.
 - La planificación permite combinar ítems, cantidades, costos comunes y costos asociados a un ítem.
 - Los ítems se marcan/desmarcan para participar en el cálculo; permanecen guardados.
 - El presupuesto del plan usa la moneda por defecto y puede excederse con aviso.
@@ -153,8 +184,7 @@ La solución debe integrarse con los movimientos, cuentas, categorías, monedas 
 
 ## Decisiones pendientes
 
-- [ ] Confirmar qué hacer con movimientos de moneda diferente al presupuesto de un grupo: bloquear vínculo, permitirlo con subtotales separados o convertir manualmente.
-- [ ] Definir si las fechas del grupo filtran/limitan movimientos o solo describen el periodo esperado.
+- [ ] Revisar el modelo de monedas antes de implementar: por ahora se usa la moneda de una cuenta de referencia para el presupuesto, pero la decisión es provisional.
 - [ ] Definir catálogo inicial de sitios para extracción automática y qué hacer cuando el sitio no se puede leer.
 - [ ] Definir si el programador en memoria basta o si después se agregará una tarea de Windows para actualizaciones con la app cerrada.
 - [ ] Definir cuándo se archiva/elimina el historial de productos y grupos.

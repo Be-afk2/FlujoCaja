@@ -22,9 +22,16 @@ if [[ ! -x "$VENV_DIR/bin/python" ]]; then
 fi
 
 BUILD_PYTHON="$VENV_DIR/bin/python"
+SYSTEM_PYTHON_VERSION="$("$PYTHON" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+VENV_PYTHON_VERSION="$("$BUILD_PYTHON" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+if [[ "$SYSTEM_PYTHON_VERSION" != "$VENV_PYTHON_VERSION" ]]; then
+  echo "El entorno $VENV_DIR usa Python $VENV_PYTHON_VERSION y el intérprete seleccionado es $SYSTEM_PYTHON_VERSION." >&2
+  echo "Elimina .venv-linux y vuelve a ejecutar este script para recrearlo." >&2
+  exit 1
+fi
+
 echo "== Instalando dependencias de build en .venv-linux =="
-"$BUILD_PYTHON" -m pip install --upgrade pip
-"$BUILD_PYTHON" -m pip install -r requirements-dev.txt
+"$BUILD_PYTHON" -m pip install -r requirements-build.txt
 
 echo "== Ejecutando PyInstaller para $(uname -m) =="
 "$BUILD_PYTHON" -m PyInstaller --noconfirm --clean empaquetado/FlujoCaja.spec
